@@ -99,7 +99,7 @@ table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); 
 <body>
 <div class="layout wide">
   <main class="main">
-    <div class="vhero"><h1>KALSHI PAPER RUN</h1><p>AUTO LIVES, <span id="heroSrc">YOUR LIVES LOCKS</span>, FOOTBALL LIVES + TENNIS, PRICED ON KALSHI + POLYMARKET. <span class="paper">PAPER</span></p></div>
+    <div class="vhero"><h1>KALSHI PAPER RUN</h1><p>THE MONEY UP TOP: BETTER NUMBERS ALERTS BET AT THE BOOK'S PRICE. BELOW: AUTO LIVES, <span id="heroSrc">YOUR LIVES LOCKS</span>, FOOTBALL LIVES + TENNIS, PRICED ON KALSHI + POLYMARKET. <span class="paper">PAPER</span></p></div>
     <div id="gate"></div>
     <!-- order (Scott 11/11: "new day grapgh should always be under running totals and then days pics that old days
          below"): running totals, today's graph, today's picks, earlier days by day, then the rest -->
@@ -139,6 +139,10 @@ const dayLbl = d => /^\d{4}-\d\d-\d\d$/.test(String(d || "")) ? new Date(d + "T1
 const recTxt = r => !r || !N(r.graded) ? "—" : `${num(r.w)}-${num(r.l)}`;
 const ago = iso => { const t = Date.parse(iso || ""); if (!t) return "never"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 const VNAME = { KALSHI: "KALSHI", POLY: "POLYMARKET" };
+// THE BOOK ACCOUNT (MasterHub rules v8, Scott 12/05 "Yes, make it main"): every in-rules Better Numbers alert bet once at
+// the book's line + price, 1% of $200 from Dec 5 - bets at the books, so no Kalshi / Polymarket money and no both-sides
+const BOOK_KEY = "bn";                    // = cmmg_feed_kalshi.BOOK_HEAD
+const isBook = tr => !!tr && tr.key === BOOK_KEY;
 
 function gate(msg, btn) {
   LAST = null;
@@ -458,7 +462,7 @@ function row(r) {
 }
 // REAL-RULES ACCOUNTS (Scott 11/10: "run like we will do for real", "bet needs to be programmed by our bankroll so as it
 // grows bet grows"). $100 Kalshi + $100 Polymarket; each pick one bet on the cheaper venue, sized off the bankroll; his
-// limits; -140 on and off side by side (kalshi_accounts.py on the PC). Paper.
+// limits; -140 on and off side by side (kalshi_accounts.py on the PC). Paper. Since 12/05 the book account leads them.
 const ACCT_OPEN = new Set();
 function drawAcct(k) {
   const el = $("acct"), a = k.acct; if (!el) return;
@@ -478,12 +482,13 @@ function drawAcct(k) {
     return `<div class="acc"><div class="ah">${E(String(tr.label || "").toUpperCase())}${tr.key && tr.key === (k.head || {}).key ? " · TOP OF PAGE" : ""}</div>
       <div class="av ${cls(up)}">${usd(tr.equity)}</div>
       <div class="as"><span class="${cls(up)}">${sgn(up)}</span> from ${usd(tr.start)} · ${num(tr.w)}-${num(tr.l)} · ${num(tr.bets)} bets${N(tr.plays) ? ` · ${num(tr.plays)} both-sides` : ""}</div>
-      <div class="ab"><span>Kalshi <b>${usd(tr.kalshi)}</b></span><span>Polymarket <b>${usd(tr.poly)}</b></span><span>Riding <b>${usd(tr.riding)}</b></span></div>
+      <div class="ab">${isBook(tr) ? `<span>Bet at the books</span>` : `<span>Kalshi <b>${usd(tr.kalshi)}</b></span><span>Polymarket <b>${usd(tr.poly)}</b></span>`}<span>Riding <b>${usd(tr.riding)}</b></span></div>
       <div class="as">${E(tr.how || "")}${N(tr.next_bet) != null ? ` · next standard bet <b>${usd(tr.next_bet)}</b>` : ""}</div>
       ${sk ? `<div class="as">Skipped: ${sk}</div>` : ""}
       ${(tr.list || []).length ? `<details data-k="${E(tr.key)}"${ACCT_OPEN.has(tr.key) ? " open" : ""}><summary>Bets (newest ${num(tr.list.length)})</summary>${tr.list.map(line).join("")}</details>` : ""}</div>`;
   };
-  el.innerHTML = `<div class="sech">REAL-RULES ACCOUNTS<small>${usd(st.KALSHI)} Kalshi + ${usd(st.POLY)} Polymarket since ${E(since)} · one bet per pick on the cheaper venue · bets sized off the bankroll, so they grow and shrink with it · ${num(a.per_game)} a game, ${num(a.spacing)} pts apart, never both sides · paper</small></div>
+  const bk = a.tracks.find(isBook);
+  el.innerHTML = `<div class="sech">REAL-RULES ACCOUNTS<small>${bk ? `the book account: ${usd(bk.start)} at the books, every Better Numbers alert bet once, one bet a game · the exchange accounts: ` : ""}${usd(st.KALSHI)} Kalshi + ${usd(st.POLY)} Polymarket since ${E(since)} · one bet per pick on the cheaper venue, ${num(a.per_game)} a game, ${num(a.spacing)} pts apart, never both sides · bets sized off the bankroll, so they grow and shrink with it · paper</small></div>
     <div class="acc2">${a.tracks.map(card).join("")}</div>`;
 }
 function tile(k, v, s) { return `<div class="ktile"><div class="k">${E(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
@@ -501,8 +506,11 @@ function draw(k, at) {
   // 15 is for all bets") - the venue tiles give each venue's win-loss and ROI, never dollars at his $15 stake
   const tiles = [];
   if (h) tiles.push(tile(`PAPER ACCOUNT · ${String(h.label || "1%").toUpperCase()}`, usd(h.equity),
-    `<span class="${cls(h.profit)}">${sgn(h.profit)}</span> from ${usd(h.start)} · picks ${num(h.w)}-${num(h.l)} <span class="${cls(h.picks_pl)}">${sgn(h.picks_pl)}</span>`
-    + ` · both sides <span class="${cls(h.plays_pl)}">${sgn(h.plays_pl)}</span>${N(h.next_bet) != null ? ` · next standard bet ${usd(h.next_bet)}` : ""}`));
+    `<span class="${cls(h.profit)}">${sgn(h.profit)}</span> from ${usd(h.start)} · ` + (isBook(h)
+      ? `${num(h.w)}-${num(h.l)} · ${num(h.bets)} bets at the books${N(h.riding) ? ` · ${usd(h.riding)} riding` : ""}`
+      : `picks ${num(h.w)}-${num(h.l)} <span class="${cls(h.picks_pl)}">${sgn(h.picks_pl)}</span>`
+        + ` · both sides <span class="${cls(h.plays_pl)}">${sgn(h.plays_pl)}</span>`)
+    + `${N(h.next_bet) != null ? ` · next standard bet ${usd(h.next_bet)}` : ""}`));
   tiles.push(tile("KALSHI · EVERY PICK", recTxt(a), roiSub(a)));
   const since = v.since ? ` · SINCE ${String(dayLbl(v.since)).toUpperCase()}` : "";
   const sameK = v.KALSHI && N(v.KALSHI.graded) ? `<div>Kalshi, same days: ${recTxt(v.KALSHI)}</div>` : "";
@@ -611,17 +619,27 @@ function draw(k, at) {
   $("gaps").innerHTML = gaps.length || nf.length ? `<div class="sech">KALSHI LINE vs OURS</div><div class="lsec"><table class="kt"><tr><th>KALSHI LINE</th><th style="text-align:right">FILLED</th><th style="text-align:right">RECORD</th><th style="text-align:right">ROI</th></tr>
     ${gaps.map(g => `<tr><td>${E(g.label)}</td><td class="n">${num(g.rec.fills)}</td><td class="n">${recTxt(g.rec)}</td><td class="n ${cls(g.rec.roi)}">${N(g.rec.graded) ? pct(g.rec.roi) : "—"}</td></tr>`).join("")}
     ${nf.map(([why, n]) => `<tr><td colspan="3"><span class="why">No fill: ${E(why)}</span></td><td class="n">${num(n)}</td></tr>`).join("")}</table></div>` : "";
-  const days = k.days || [];
-  const hd = (k.head || {}).days || {}, acd = d => hd[d] && N(hd[d].w) + N(hd[d].l) ? `${num(hd[d].w)}-${num(hd[d].l)} <span class="${cls(hd[d].pl)}">${sgn(hd[d].pl)}</span>` : (hd[d] ? `${num(hd[d].bets)} open` : "—");
-  $("days").innerHTML = days.length ? `<div class="sech">BY DAY<small>every pick on Kalshi (win-loss) · the ${E(ACC)} paper account's bets and money</small></div><div class="lsec"><table class="kt"><tr><th>DAY</th><th style="text-align:right">PRICED</th><th style="text-align:right">FILLED</th><th style="text-align:right">KALSHI</th><th style="text-align:right">${E(ACC.toUpperCase())} ACCOUNT</th>${MINE ? '<th style="text-align:right">LOGGED LINE (LIVES)</th>' : ""}</tr>
+  const hd = (k.head || {}).days || {}, xd = new Set((k.days || []).map(d => d.day));
+  const days = (k.days || []).concat(Object.keys(hd).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && !xd.has(d)).map(d => ({ day: d })))
+    .sort((x, y) => String(y.day).localeCompare(String(x.day))).slice(0, Math.max(21, (k.days || []).length));
+  const acd = d => hd[d] && N(hd[d].w) + N(hd[d].l) ? `${num(hd[d].w)}-${num(hd[d].l)} <span class="${cls(hd[d].pl)}">${sgn(hd[d].pl)}</span>` : (hd[d] ? `${num(hd[d].bets)} open` : "—");
+  $("days").innerHTML = days.length ? `<div class="sech">BY DAY<small>every pick on Kalshi (win-loss) · the ${E(ACC)} paper account's bets and money (on earlier days, the account that was at the top that day)</small></div><div class="lsec"><table class="kt"><tr><th>DAY</th><th style="text-align:right">PRICED</th><th style="text-align:right">FILLED</th><th style="text-align:right">KALSHI</th><th style="text-align:right">${E(ACC.toUpperCase())} ACCOUNT</th>${MINE ? '<th style="text-align:right">LOGGED LINE (LIVES)</th>' : ""}</tr>
     ${days.map(d => `<tr><td>${dayLbl(d.day)}${N(d.late) ? ` <span class="why">+${num(d.late)} late</span>` : ""}</td><td class="n">${num(d.picks)}</td><td class="n">${num(d.fills)}</td><td class="n">${N(d.w) + N(d.l) ? `${num(d.w)}-${num(d.l)}` : "—"}</td><td class="n">${acd(d.day)}</td>${MINE ? `<td class="n">${N(d.book_w) + N(d.book_l) ? `${num(d.book_w)}-${num(d.book_l)}` : "—"}</td>` : ""}</tr>`).join("")}</table></div>` : "";
-  $("note").innerHTML = `<p class="note2">PAPER — no account, no money, no orders.${MINE ? "" : " A research test, read only — not picks to bet."} Each pick is priced on Kalshi and Polymarket US within seconds of
-    being made (Auto Lives, ${LOCKS()}, football Lives - NBA out of this test since 11/11; tennis board picks as their board posts them, before the match - no
+  const bkTop = isBook(k.head);
+  $("note").innerHTML = `<p class="note2">PAPER — no account, no money, no orders.${MINE ? "" : " A research test, read only — not picks to bet."}
+    ${bkTop ? `The money at the top, today's graph and the account column in BY DAY are the book account: every
+    <a href="/app/numbers/">Better Numbers</a> alert (a book's live NBA or college total better than the exchanges' fair line, inside ${MINE ? "your" : "Scott's"}
+    Lives rules) bet once at that book's line and price when it fired - $200 from Dec 5, a standard bet = 1% of the bankroll (it grows and shrinks
+    with it), one bet a game, never both sides. A book's number often moves within a minute, so these are paper prices. Before Dec 5 the
+    top was an exchange account; those days stay as they were shown.
+    Below that, each pick` : "Each pick"} is priced on Kalshi and Polymarket US within seconds of
+    being made (Auto Lives, ${LOCKS()}, football Lives - NBA out of the exchange test since 11/11; tennis board picks as their board posts them, before the match - no
     other pregame picks since 11/11): on each venue the line at least as good as ours, an order of the pick's own
     stake (units × $5, or ${MINE ? "your" : "Scott's"} locked dollars) walked through the live book, the venue's fee included, graded off that venue's own result.
-    The money at the top, today's graph and each pick's bet are the 1% paper account: $100 Kalshi + $100 Polymarket, a standard
+    ${bkTop ? `The exchange accounts ($100 Kalshi + $100 Polymarket each, ${MINE ? "your" : "Scott's"} limits: 3 a game, 4 pts apart, never both sides)
+    keep running as cards in REAL-RULES ACCOUNTS.` : `The money at the top, today's graph and each pick's bet are the 1% paper account: $100 Kalshi + $100 Polymarket, a standard
     bet = 1% of the bankroll (it grows and shrinks with it), ${MINE ? "your" : "Scott's"} limits (3 a game, 4 pts apart, never both sides), no -140 cut since 11/11;
-    an identical account that skips prices worse than -140 runs beside it for comparison.
+    an identical account that skips prices worse than -140 runs beside it for comparison.`}
     ${MINE ? "Your" : "Scott's"} real bet size is for All Bets, not this test.
     BEST = the venue the pick takes, chosen when it was priced, never after. "Logged line" is the same pick at the line + price its page
     wrote down — a comparison, not a CMMG record. Football research plays (recorded, never posted) are priced but never bet by the accounts.
@@ -641,7 +659,7 @@ async function load() {
   if (!j.kalshi) { gate("<b>No data yet.</b> The PC sends this page every 2 minutes once the feed switch is on."); return; }
   MINE = j.owner !== false;
   $("heroSrc").textContent = MINE ? "YOUR LIVES LOCKS" : "SCOTT'S LIVES LOCKS";
-  $("gate").innerHTML = MINE ? "" : `<div class="soonbar"><span><b>PAPER TEST — read only, not picks.</b> No money is bet. CMMG's live picks priced on Kalshi and Polymarket the moment they're made, then graded, to see which venue pays best.</span></div>`;
+  $("gate").innerHTML = MINE ? "" : `<div class="soonbar"><span><b>PAPER TEST — read only, not picks.</b> No money is bet. The money up top bets CMMG's Better Numbers alerts at the book's price; below, CMMG's live picks are priced on Kalshi and Polymarket the moment they're made, then graded, to see which venue pays best.</span></div>`;
   LAST = { k: j.kalshi, at: j.at };
   draw(j.kalshi, j.at);
   await scores(j.kalshi);

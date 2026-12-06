@@ -71,6 +71,13 @@
 .rb.OPEN { background:rgba(127,216,255,.18); color:#bfe6ff; } .rb.NOFILL { background:rgba(148,163,184,.18); color:#cbd5e1; } .rb.PART, .rb.ONE { background:#ca8a04; color:#1f1600; }
 table.kt { width:100%; border-collapse:collapse; font-size:14px; } table.kt th { text-align:left; font-size:11px; letter-spacing:.08em; color:var(--dim); padding:10px 14px; border-bottom:1px solid var(--line); }
 table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); } table.kt tr:last-child td { border-bottom:0; } table.kt td.n { text-align:right; font-family:Saira; font-weight:800; }
+.rmb { padding:14px; border-radius:16px; border:1px solid var(--line); background:linear-gradient(180deg, rgba(22,44,78,.6), rgba(8,17,32,.88)); margin-bottom:16px; }
+.rmb.met { border-color:#4ade80; box-shadow:0 0 0 1px #4ade80 inset; }
+.rmb .rt { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; font-family:Saira; font-style:italic; font-weight:800; font-size:18px; letter-spacing:.04em; }
+.rmb .rt small { font-family:Inter; font-style:normal; font-size:12px; color:var(--dim); font-weight:700; letter-spacing:0; }
+.rmb .rbar { height:10px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; margin:10px 0 8px; }
+.rmb .rbar i { display:block; height:100%; background:linear-gradient(90deg, #22d3ee, #4ade80); }
+.rmb .rl { font-size:13px; color:var(--dim); margin-top:4px; } .rmb .rl b { color:var(--text); }
 .note2 { font-size:12px; color:var(--dim); margin:4px 2px 16px; line-height:1.5; }
 .chart { position:relative; border-radius:16px; border:1px solid var(--line); background:linear-gradient(180deg, rgba(22,44,78,.55), rgba(8,17,32,.9)); padding:12px 12px 6px; margin-bottom:12px; }
 .chart .ch { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 4px 6px; }
@@ -105,6 +112,7 @@ table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); 
          below"): running totals, today's graph, today's picks, earlier days by day, then the rest -->
     <div id="status"></div>
     <div id="tiles"></div>
+    <div id="rmbar"></div>
     <div id="chart"></div>
     <div id="rows"></div>
     <div id="older"></div>
@@ -491,6 +499,27 @@ function drawAcct(k) {
   el.innerHTML = `<div class="sech">REAL-RULES ACCOUNTS<small>${bk ? `the book account: ${usd(bk.start)} at the books, every Better Numbers alert bet once, one bet a game · the exchange accounts: ` : ""}${usd(st.KALSHI)} Kalshi + ${usd(st.POLY)} Polymarket since ${E(since)} · one bet per pick on the cheaper venue, ${num(a.per_game)} a game, ${num(a.spacing)} pts apart, never both sides · bets sized off the bankroll, so they grow and shrink with it · paper</small></div>
     <div class="acc2">${a.tracks.map(card).join("")}</div>`;
 }
+// THE REAL-MONEY BAR (MasterHub kalpoly_real_money, feed "rm"; Scott 12/05 "need to track kal polly and decide when to put
+// few hundred in it real money" -> "put it on the kal poly page too"): the book-account bets you could still have placed
+// ~2 min after the alert (the finder looks again then), graded at the line + price there; 250 of them beating breakeven at
+// 95% = the bar. Yours only: members never see it. A report - nothing moves money.
+function drawRm(k) {
+  const r = k.rm;
+  if (!MINE || !r || !N(r.bar)) { $("rmbar").innerHTML = ""; return; }
+  const n = N(r.n) || 0, bar = N(r.bar), done = Math.min(100, Math.round(100 * n / bar));
+  const u = v => { const x = N(v); return x == null ? "—" : `<span class="${cls(x)}">${x > 0 ? "+" : ""}${x.toFixed(2)}u</span>`; };
+  const o = r.own || {}, a = r.all || {};
+  const verdict = r.met
+    ? `<b class="pos">BAR MET</b> - ${num(n)} bets, 95% low ${pct(r.lo)} above breakeven ${pct(r.be)}. Your call: real money or not.`
+    : n >= bar
+      ? `<b>NOT YET</b> - ${num(n)} bets, but the 95% low ${pct(r.lo)} isn't above breakeven ${pct(r.be)} yet. It keeps counting.`
+      : `<b>NOT YET</b> - ${num(n)} of ${num(bar)} graded${N(r.eta) ? `, about ${num(r.eta)} more day${N(r.eta) === 1 ? "" : "s"} at ${num(r.pd, 1)} a day` : ""}. Then the 95% low has to be above breakeven.`;
+  $("rmbar").innerHTML = `<div class="rmb${r.met ? " met" : ""}"><div class="rt">REAL MONEY BAR<small>${num(n)} / ${num(bar)} · bets you could still place ~2 min after the alert, at any of the ${num(r.books)} books · not shown on members' page</small></div>
+    <div class="rbar"><i style="width:${done}%"></i></div>
+    <div class="rl">${verdict}</div>
+    <div class="rl">Those bets: <b>${num(r.w)}-${num(r.l)}</b>${N(r.p) ? `-${num(r.p)}` : ""} · ${n ? `${pct(r.wr)} vs breakeven ${pct(r.be)} · 95% low ${pct(r.lo)}` : "none graded yet"} · ${u(r.u)} at 1u, graded at the line + price there 2 min later</div>
+    <div class="rl">${num(r.looked)} of ${num(r.bets)} alerts since ${dayLbl(r.since)} checked at 2 min, ${num(r.get)} still there · at the alert's own book only: ${num(o.w)}-${num(o.l)} ${u(o.u)} · every alert at its own price: ${num(a.w)}-${num(a.l)} (${pct(a.wr)} vs ${pct(a.be)}) ${u(a.u)}</div></div>`;
+}
 function tile(k, v, s) { return `<div class="ktile"><div class="k">${E(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
 function roiSub(r) { return r && N(r.graded) ? `<span class="${cls(r.roi)}">ROI ${pct(r.roi)}</span> · every pick, at any size` : `${num((r || {}).fills)} filled, none graded`; }
 function recSub(r) { return r && N(r.graded) ? `<span class="${cls(r.profit)}">${sgn(r.profit)}</span> on ${usd(r.staked)} · ROI ${pct(r.roi)}` : `${num((r || {}).fills)} filled, none graded`; }
@@ -529,6 +558,7 @@ function draw(k, at) {
       + `${e.final.asof ? ` - as of ${E(e.final.asof)}${N(e.final.open) ? `, ${num(e.final.open)} still open` : ""}` : ""}`;
   $("tiles").innerHTML = `<div class="ktiles">${tiles.join("")}</div>` + (rn ? `<div class="why" style="margin:-4px 2px 12px"><b>Rules v${num(rn.v)}</b> since ${E(dayLbl(rn.since))}: ${E(rn.what)}${rn.replayed ? " - every logged pick replayed under these rules" : ` - its record starts ${E(dayLbl(rn.count_from || rn.since))}`}.`
     + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}: ${E(e.what)}) ended ${rvTxt(e)}.`).join("") + `</div>` : "");
+  try { drawRm(k); } catch (e) { $("rmbar").innerHTML = ""; }
   try { drawSrc(k); } catch (e) { $("bysrc").innerHTML = ""; }
   try { drawEdge(k); } catch (e) { $("edge").innerHTML = ""; }
   try { drawMaker(k); } catch (e) { $("maker").innerHTML = ""; }

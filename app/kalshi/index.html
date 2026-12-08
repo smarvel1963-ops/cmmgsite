@@ -99,6 +99,11 @@ table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); 
 .chart .bet { fill:#0b1a2e; stroke:#93c5fd; stroke-width:2; } .chart .bet.lw { stroke:#4ade80; } .chart .bet.ll { stroke:#f87171; }
 .chart .w { fill:#22c55e; stroke:#04140a; stroke-width:1.5; } .chart .l { fill:#ef4444; stroke:#1f0505; stroke-width:1.5; }
 .chart .turn { stroke:#ffd700; stroke-opacity:.55; stroke-width:1.5; stroke-dasharray:3 4; } .chart .turnl { fill:#ffd700; fill-opacity:.8; }
+.chart .ln.pp { stroke:#60a5fa; stroke-width:2; } .chart .area.pp { fill:rgba(96,165,250,.10); }
+.chart .ln.rl { stroke:#22c55e; stroke-width:5; } .chart .rbet { fill:#0b1a2e; stroke:#22c55e; stroke-width:2; }
+.chart .rw { fill:#22c55e; stroke:#04140a; stroke-width:1.5; } .chart .rlo { fill:#ef4444; stroke:#22c55e; stroke-width:1.5; } .chart .rhead { fill:#22c55e; }
+.chart .rleg { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin:2px 4px 6px; font-size:12px; font-weight:700; color:var(--dim); }
+.chart .rleg .sw { display:inline-block; width:16px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; } .chart .rleg .sw.g { background:#22c55e; } .chart .rleg .sw.b { background:#60a5fa; }
 .chart .old { opacity:.5; } .chart .head { fill:#ffd700; } .chart .ring { fill:none; stroke:#ffd700; stroke-width:2; transform-box:fill-box; transform-origin:center; animation:ping 1.6s ease-out infinite; }
 @keyframes ping { 0% { opacity:.9; transform:scale(.6); } 100% { opacity:0; transform:scale(2.6); } }
 @media (max-width:760px) { .krow { grid-template-columns:minmax(0,1fr) auto; } .krow .t { grid-column:1 / -1; display:flex; gap:10px; align-items:baseline; } .krow .kx { grid-column:1 / -1; } }
@@ -323,13 +328,44 @@ function drawChart0(k) {
   const t0 = has24 ? from : Math.min(evs.length ? evs[0].t : now, now - (evs.length ? 3600e3 : 3 * 3600e3)) - 5 * 60e3,
         t1 = now + 4 * 60e3;
   if (turn != null && !(turn > t0 && turn < t1)) turn = null;
-  const vals = [0, ...evs.map(e => e.v)], lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(5, (hi - lo) * 0.15);
+  // REAL MONEY (Scott 12/07: "that grapgh need to track real money ones only unlsee you want to run 2 lines real in
+  // green and paper in some other color"): MasterHub kalpoly_live's real Kalshi orders (feed "real" - the PC sends it,
+  // the server's copy has none). Yours only: a green line = the running total of the real orders settled in the
+  // window, from the go-live (12/06 8:29 PM) or the window's start, whichever is later; the paper line turns blue
+  // beside it, same dollar scale. Members see the chart exactly as before.
+  const RL = MINE && k.real && Array.isArray(k.real.b) ? k.real : null;
+  const rStart = RL ? Math.max(t0, ctMs(RL.since) || t0, ctMs(RL.from) || t0) : null;
+  const revs = [], rb = RL ? ctMs(RL.base || RL.since) : null;
+  // a row's times are minutes after RL.base (the feed keeps the part small); a "YYYY-MM-DDTHH:MM" string also reads
+  const rAt = v => typeof v === "string" ? ctMs(v) : (N(v) == null || rb == null ? null : rb + N(v) * 60e3);
+  if (RL) RL.b.forEach(x => {
+    const r = { g: x[4] || "", res: RES[x[3]] || null, apl: N(x[2]) }, tb = rAt(x[0]), tg = rAt(x[1]);
+    if (tb != null && tb >= rStart && tb <= t1) revs.push({ t: tb, kind: "bet", r });
+    if (tg != null && r.apl != null && tg >= rStart && tg <= t1) revs.push({ t: tg, kind: "res", r, d: r.apl });
+  });
+  revs.sort((a, b) => a.t - b.t || (a.kind === b.kind ? 0 : a.kind === "bet" ? -1 : 1));
+  let rcum = 0;
+  revs.forEach(e => { if (e.kind === "res") rcum = Math.round((rcum + e.d) * 100) / 100; e.v = rcum; });
+  const vals = [0, ...evs.map(e => e.v), ...revs.map(e => e.v)], lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(5, (hi - lo) * 0.15);
   const W = Math.max(280, (el.clientWidth || 624) - 24), H = 200, L = 46, R = 12, T = 10, B = 22;
   const X = t => L + (W - L - R) * (t - t0) / (t1 - t0), Y = v => T + (H - T - B) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)));
   let d = `M${X(t0).toFixed(1)},${Y(0).toFixed(1)}`;
   evs.forEach(e => { if (e.kind === "res") d += ` H${X(e.t).toFixed(1)} V${Y(e.v).toFixed(1)}`; });
   d += ` H${X(now).toFixed(1)}`;
   const area = `${d} V${Y(0).toFixed(1)} H${X(t0).toFixed(1)} Z`;
+  let rd = "";
+  if (RL && rStart < now) {
+    rd = `M${X(rStart).toFixed(1)},${Y(0).toFixed(1)}`;
+    revs.forEach(e => { if (e.kind === "res") rd += ` H${X(e.t).toFixed(1)} V${Y(e.v).toFixed(1)}`; });
+    rd += ` H${X(now).toFixed(1)}`;
+  }
+  const rvalAt = t => { let v = 0; revs.forEach(e => { if (e.kind === "res" && e.t <= t) v = e.v; }); return v; };
+  const rmarks = revs.map(e => {
+    const g = e.r.g, cx = X(e.t).toFixed(1);
+    if (e.kind === "bet") return `<circle class="rbet" cx="${cx}" cy="${Y(rvalAt(e.t)).toFixed(1)}" r="3.5"><title>REAL ${E(hmOf(e.t))} bet${g ? ": " + E(g) : ""}</title></circle>`;
+    const cy = Y(e.v).toFixed(1);
+    return `<rect class="${e.r.res === "LOSS" ? "rlo" : "rw"}" x="${(cx - 4).toFixed(1)}" y="${(cy - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${cx} ${cy})"><title>REAL ${E(hmOf(e.t))} ${E(e.r.res || "")} ${sgn(e.d)}${g ? ": " + E(g) : ""}</title></rect>`;
+  }).join("");
   const step = Math.max(1, Math.ceil(30 / ((W - L - R) * 3600e3 / (t1 - t0))));      // hour labels never crowd on a phone
   const hours = []; for (let h = Math.ceil(t0 / (step * 3600e3)) * step * 3600e3; h <= t1; h += step * 3600e3) hours.push(h);
   const hl = h => { const dt = new Date(h), x = dt.getUTCHours();            // over a day wide: midnight shows the date
@@ -355,6 +391,13 @@ function drawChart0(k) {
   const open = today.filter(r => r.apl == null).length;
   const title = today.length ? "TONIGHT" : "TODAY";
   const dmOf = ms => { const dt = new Date(ms); return `${dt.getUTCMonth() + 1}/${dt.getUTCDate()} ${hmOf(ms)}`; };
+  const rv = v => N(v) || 0;
+  const rleg = !MINE ? "" : `<div class="rleg"><span><i class="sw g"></i>${RL
+    ? `<b>REAL MONEY</b> · Kalshi, up to ${usd(N(RL.max) || 2)} a bet · today <b class="${cls(rv(RL.t))}">${sgn(rv(RL.t))}</b> · overall <b class="${cls(rv(RL.o))}">${sgn(rv(RL.o))}</b> since ${E(dmOf(ctMs(RL.since)))} · `
+      + (N(RL.n) ? `${num(RL.w)}-${num(RL.l)}${N(RL.open) ? ` · ${num(RL.open)} open` : ""}` : "no real bets filled yet")
+      + (N(RL.unk) ? ` · <span class="neg">${num(RL.unk)} to check on Kalshi</span>` : "")
+      + (RL.on === 0 ? ` · <span class="neg">OFF: ${E(RL.why || "not running")}</span>` : "")
+    : "REAL MONEY line: not in this send (the PC sends it; the server's copy has none)"}</span><span><i class="sw b"></i>paper account (${E(ACC)})</span></div>`;
   const last24 = has24 ? ` · ${reached ? "no bets in the last 24 h - since " + E(dmOf(from))
     : since ? "since " + E(hmOf(from)) : "last 24 h"} <b class="${cls(cum)}">${sgn(cum)}</b>` : "";
   // Scott 11/13: "where it says tonight i want yesterday profit today profit over all profit across top in that open
@@ -377,7 +420,12 @@ function drawChart0(k) {
   const kc = (lbl, v, sub, now, r) => { const tx = sgn(pv(v));          // "+$1,234.56" and longer: one size down (360 px)
     return `<div class="kc${now ? " now" : ""}"><span class="kl">${lbl}</span><b class="${cls(pv(v))}${tx.length > 8 ? " sm" : ""}">${tx}</b>${kroi(r)}<span class="ks">${sub || "&nbsp;"}</span></div>`; };
   const strip = ps ? `<div class="kstrip">${kc("YESTERDAY", ps.y, dayLbl(ps.yd), false, ps.yr)}${kc("TODAY", ps.t, dayLbl(ps.td), true, ps.tr)}${kc("OVERALL", ps.o, mday(ps.since) ? "since " + mday(ps.since) : "", false, ps.or)}</div><div class="kfoot">picks + both-sides${hasRoi ? " · ROI = profit ÷ money on settled bets" : ""}</div>` : "";
-  el.innerHTML = `<div class="chart">${strip}<div class="ch">${ps ? "" : `<b class="${cls(tot)}">${title} ${sgn(tot)}</b>`}
+  // yours: the paper line in blue, thin, ON TOP of the wider green real-money line - where both sit at the same
+  // dollar (flat at $0) you still see both; members: green above $0, red below, as before
+  const pline = MINE ? `<path class="area pp" d="${area}"/>${rd ? `<path class="ln rl" d="${rd}"/>` : ""}<path class="ln pp" d="${d}"/>`
+    : evs.some(e => e.v !== 0) ? `<path class="area up" clip-path="url(#cUp)" d="${area}"/><path class="area dn" clip-path="url(#cDn)" d="${area}"/>
+      <path class="ln up" clip-path="url(#cUp)" d="${d}"/><path class="ln dn" clip-path="url(#cDn)" d="${d}"/>` : `<path class="ln ev" d="${d}"/>`;
+  el.innerHTML = `<div class="chart">${strip}${rleg}<div class="ch">${ps ? "" : `<b class="${cls(tot)}">${title} ${sgn(tot)}</b>`}
     <span>${E(ACC)} paper account · ${today.length ? `${num(nW)}-${num(nL)}${open ? ` · ${num(open)} open` : ""}${last24} · ● bet made · <span class="pos">●</span> win <span class="neg">●</span> loss`
       : `${E(dayLbl(day))} · no picks yet today${last24 || " - the line starts moving with the first bet"}`}</span></div>
     <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${has24 ? "Running total, last 24 hours" : "Tonight's running total"}">
@@ -389,10 +437,10 @@ function drawChart0(k) {
       ${yt.map(v => `<text class="tick" x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${v === 0 ? "$0" : (v > 0 ? "+$" : "-$") + Math.abs(Math.round(v))}</text>`).join("")}
       <line class="zero" x1="${L}" x2="${W - R}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>
       ${turn != null ? `<line class="turn" x1="${X(turn).toFixed(1)}" x2="${X(turn).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="tick turnl" x="${(X(turn) + 4).toFixed(1)}" y="${T + 9}">new day</text>` : ""}
-      ${evs.some(e => e.v !== 0) ? `<path class="area up" clip-path="url(#cUp)" d="${area}"/><path class="area dn" clip-path="url(#cDn)" d="${area}"/>
-      <path class="ln up" clip-path="url(#cUp)" d="${d}"/><path class="ln dn" clip-path="url(#cDn)" d="${d}"/>` : `<path class="ln ev" d="${d}"/>`}
-      ${marks}
+      ${pline}
+      ${marks}${rmarks}
       <circle class="ring" cx="${X(now).toFixed(1)}" cy="${Y(cum).toFixed(1)}" r="6"/><circle class="head" cx="${X(now).toFixed(1)}" cy="${Y(cum).toFixed(1)}" r="4"/>
+      ${rd ? `<circle class="rhead" cx="${X(now).toFixed(1)}" cy="${Y(rcum).toFixed(1)}" r="4"><title>REAL MONEY ${sgn(rcum)} in this window</title></circle>` : ""}
     </svg></div>`;
 }
 

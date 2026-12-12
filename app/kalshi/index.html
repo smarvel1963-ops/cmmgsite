@@ -12,7 +12,11 @@
      altered by them" -> "All CMMG members" -> "free as well") opens it READ ONLY to anyone signed in with Discord, free
      included. Members see "Scott's lock" where Scott sees "your lock" (relay "owner" flag) and a paper-test banner. Nothing
      on this page writes. Never a board, never on the scoreboard. Menu chip for anyone the relay lets in (shell.js
-     ownerKalshi). Live scores: ESPN, display only. -->
+     ownerKalshi). Live scores: ESPN, display only.
+     REAL vs PAPER (Scott 12/11: "make the page line show paper and one that places real bets all data shouls show real and
+     paper seperately"), owner only: the picks the real Kalshi trader copies (MasterHub kalpoly_live, feed "real" v2) -
+     each one's real order beside the same pick on paper at the same $2, two lines, yesterday / today / overall each side,
+     and a REAL column in BY DAY. Everything under it is marked paper. Members see the page as before. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalshi Paper Run · CMMG Sports Edge</title><link rel="stylesheet" href="/css/app.css">
 <link rel="manifest" href="/app/manifest.webmanifest"><meta name="theme-color" content="#060d1a">
@@ -106,6 +110,31 @@ table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); 
 .chart .rleg .sw { display:inline-block; width:16px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; } .chart .rleg .sw.g { background:#22c55e; } .chart .rleg .sw.b { background:#60a5fa; }
 .chart .old { opacity:.5; } .chart .head { fill:#ffd700; } .chart .ring { fill:none; stroke:#ffd700; stroke-width:2; transform-box:fill-box; transform-origin:center; animation:ping 1.6s ease-out infinite; }
 @keyframes ping { 0% { opacity:.9; transform:scale(.6); } 100% { opacity:0; transform:scale(2.6); } }
+.pair { border-radius:16px; border:1px solid rgba(34,197,94,.45); background:linear-gradient(180deg, rgba(22,44,78,.6), rgba(8,17,32,.9)); padding:12px 12px 8px; margin-bottom:12px; }
+.pair .ph { display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin:0 4px 8px; }
+.pair .ph b { font-family:Saira; font-style:italic; font-weight:800; font-size:20px; letter-spacing:.04em; }
+.pair .ph span { font-size:12px; color:var(--dim); font-weight:700; }
+.pair table { width:100%; border-collapse:collapse; margin-bottom:6px; }
+.pair th { text-align:right; font-size:10px; letter-spacing:.08em; color:var(--dim); padding:4px 6px; font-weight:900; }
+.pair td { text-align:right; padding:6px; font-family:Saira; font-weight:800; font-size:16px; border-top:1px solid rgba(127,216,255,.08); white-space:nowrap; }
+.pair th:first-child, .pair td:first-child { text-align:left; }
+.pair td:first-child { font-family:Inter; font-size:12px; font-weight:900; letter-spacing:.06em; }
+.pair td .sub { display:block; font-family:Inter; font-size:11px; font-weight:700; color:var(--dim); }
+.pair .sw { display:inline-block; width:14px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+.pair .sw.g { background:#22c55e; } .pair .sw.b { background:#60a5fa; }
+.pair svg { display:block; width:100%; height:170px; overflow:visible; margin:4px 0; }
+.pair .grid { stroke:rgba(127,216,255,.10); stroke-width:1; } .pair .zero { stroke:rgba(255,255,255,.35); stroke-width:1; stroke-dasharray:4 4; }
+.pair .tick { fill:#7d93ad; font:600 10px Inter, sans-serif; }
+.pair .ln { fill:none; stroke-linejoin:round; } .pair .ln.rl { stroke:#22c55e; stroke-width:5; } .pair .ln.pp { stroke:#60a5fa; stroke-width:2; }
+.pair .pw { fill:#22c55e; stroke:#60a5fa; stroke-width:1.5; } .pair .plo { fill:#ef4444; stroke:#60a5fa; stroke-width:1.5; }
+.pair .rw { fill:#22c55e; stroke:#04140a; stroke-width:1.5; } .pair .rlo { fill:#ef4444; stroke:#22c55e; stroke-width:1.5; }
+.pair .rhead { fill:#22c55e; } .pair .phead { fill:#60a5fa; }
+.pair .pl { display:grid; grid-template-columns:86px minmax(0,1fr) 84px 84px; gap:8px; align-items:baseline; font-size:12px; padding:6px 4px; border-top:1px solid rgba(127,216,255,.08); }
+.pair .pl.hd { font-size:10px; font-weight:900; letter-spacing:.08em; color:var(--dim); border-top:0; padding-bottom:2px; }
+.pair .pl .g { min-width:0; overflow-wrap:anywhere; } .pair .pl .r { text-align:right; font-weight:800; white-space:nowrap; } .pair .pl .t { color:var(--dim); font-family:Saira; }
+.pair .foot { font-size:12px; color:var(--dim); margin:8px 4px 2px; line-height:1.5; } .pair .foot b { color:var(--text); }
+.paperh { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 2px 12px; padding-top:10px; border-top:1px dashed rgba(255,215,0,.45); font-size:12px; font-weight:700; color:var(--dim); }
+@media (max-width:520px) { .pair .pl { grid-template-columns:64px minmax(0,1fr) 70px 70px; gap:6px; font-size:11px; } .pair td { font-size:14px; padding:5px 3px; } }
 @media (max-width:760px) { .krow { grid-template-columns:minmax(0,1fr) auto; } .krow .t { grid-column:1 / -1; display:flex; gap:10px; align-items:baseline; } .krow .kx { grid-column:1 / -1; } }
 </style></head>
 <body>
@@ -116,6 +145,8 @@ table.kt td { padding:10px 14px; border-bottom:1px solid rgba(127,216,255,.08); 
     <!-- order (Scott 11/11: "new day grapgh should always be under running totals and then days pics that old days
          below"): running totals, today's graph, today's picks, earlier days by day, then the rest -->
     <div id="status"></div>
+    <div id="pair"></div>
+    <div id="paperh"></div>
     <div id="tiles"></div>
     <div id="rmbar"></div>
     <div id="chart"></div>
@@ -392,7 +423,9 @@ function drawChart0(k) {
   const title = today.length ? "TONIGHT" : "TODAY";
   const dmOf = ms => { const dt = new Date(ms); return `${dt.getUTCMonth() + 1}/${dt.getUTCDate()} ${hmOf(ms)}`; };
   const rv = v => N(v) || 0;
-  const rleg = !MINE ? "" : `<div class="rleg"><span><i class="sw g"></i>${RL
+  // a 12/11 feed ("real" v2): real money is the REAL vs PAPER card above - this graph is the paper account alone
+  const rleg = !MINE ? "" : realV2(k) ? `<div class="rleg"><span><i class="sw b"></i><b>PAPER</b> · the ${E(ACC)} account · no money - real money is in REAL vs PAPER above</span></div>`
+    : `<div class="rleg"><span><i class="sw g"></i>${RL
     ? `<b>REAL MONEY</b> · Kalshi, up to ${usd(N(RL.max) || 2)} a bet · today <b class="${cls(rv(RL.t))}">${sgn(rv(RL.t))}</b> · overall <b class="${cls(rv(RL.o))}">${sgn(rv(RL.o))}</b> since ${E(dmOf(ctMs(RL.since)))} · `
       + (N(RL.n) ? `${num(RL.w)}-${num(RL.l)}${N(RL.open) ? ` · ${num(RL.open)} open` : ""}` : "no real bets filled yet")
       + (N(RL.unk) ? ` · <span class="neg">${num(RL.unk)} to check on Kalshi</span>` : "")
@@ -568,6 +601,92 @@ function drawRm(k) {
     <div class="rl">Those bets: <b>${num(r.w)}-${num(r.l)}</b>${N(r.p) ? `-${num(r.p)}` : ""} · ${n ? `${pct(r.wr)} vs breakeven ${pct(r.be)} · 95% low ${pct(r.lo)}` : "none graded yet"} · ${u(r.u)} at 1u, graded at the line + price there 2 min later</div>
     <div class="rl">${num(r.looked)} of ${num(r.bets)} alerts since ${dayLbl(r.since)} checked at 2 min, ${num(r.get)} still there · at the alert's own book only: ${num(o.w)}-${num(o.l)} ${u(o.u)} · every alert at its own price: ${num(a.w)}-${num(a.l)} (${pct(a.wr)} vs ${pct(a.be)}) ${u(a.u)}</div></div>`;
 }
+// REAL vs PAPER (Scott 12/11: "make the page line show paper and one that places real bets all data shouls show real and
+// paper seperately"): MasterHub kalpoly_live.page_block (feed "real" v2, the PC sends it - the server's copy has none).
+// The picks the real Kalshi trader copies since it started copying them (R.since): GREEN = the real orders, BLUE = the
+// same picks on paper at the same $2 a bet at the paper's own price - so the gap between the lines is only what the
+// real orders missed (no fill, skipped) or paid more. Yours only. Members see the page as before.
+const REAL_FROM = "2026-12-06";             // the first real order's day (MasterHub kalpoly_live.GO_LIVE): BY DAY's REAL column
+const realV2 = k => MINE && k && k.real && Array.isArray(k.real.pr) ? k.real : null;
+function drawPair(k) { try { drawPair0(k); } catch (e) { const el = $("pair"), ph = $("paperh"); if (el) el.innerHTML = ""; if (ph) ph.innerHTML = ""; } }
+function drawPair0(k) {
+  const el = $("pair"), ph = $("paperh"); if (!el) return;
+  const R = realV2(k), s0 = R ? ctMs(R.since) : null;
+  let now = nowCt();
+  if (!R || s0 == null || now == null) { el.innerHTML = ""; if (ph) ph.innerHTML = ""; return; }
+  const P = R.pd && typeof R.pd === "object" ? R.pd : null, v0 = v => N(v) || 0, RES = { W: "WIN", L: "LOSS" };
+  const at = m => (N(m) == null ? null : s0 + N(m) * 60e3);
+  const picks = R.pr.map(x => ({ tb: at(x[0]), tg: at(x[1]), res: RES[x[2]] || null, g: x[3] || "", twin: x[4] !== false, ppl: x[4] === false ? null : N(x[4]), rpl: N(x[5]), real: x[6] }));
+  // each line from `from` (picks left out for room are before it; their money is o0 / p0, so the totals never move).
+  // Every pick still sent is on the line - one settled in the same minute as the last one cut sits at the start.
+  const st = Math.max(s0, ctMs(R.from) || s0);
+  const steps = (key, start) => { let c = v0(start); const out = [];
+    picks.filter(p => p.tg != null && p[key] != null).map(p => ({ p, t: Math.max(p.tg, st) })).sort((a, b) => a.t - b.t)
+      .forEach(({ p, t }) => { c = Math.round((c + p[key]) * 100) / 100; out.push({ t, v: c, p }); });
+    return { s: v0(start), ev: out, end: c }; };
+  const rL = steps("rpl", R.o0), pL = P ? steps("ppl", R.p0) : null;
+  now = Math.max(now, ...rL.ev.map(e => e.t), ...(pL ? pL.ev.map(e => e.t) : []));
+  const t0 = Math.min(st, now - 6 * 3600e3), t1 = now + 15 * 60e3, span = t1 - t0;
+  const vals = [0, rL.s, ...rL.ev.map(e => e.v), ...(pL ? [pL.s, ...pL.ev.map(e => e.v)] : [])];
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(2, (hi - lo) * 0.15);
+  const W = Math.max(280, (el.clientWidth || 624) - 24), H = 170, L = 46, RR = 12, T = 10, B = 22;
+  const X = t => L + (W - L - RR) * (t - t0) / span, Y = v => T + (H - T - B) * (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)));
+  const path = ln => { let d = `M${X(st).toFixed(1)},${Y(ln.s).toFixed(1)}`;
+    ln.ev.forEach(e => { d += ` H${X(e.t).toFixed(1)} V${Y(e.v).toFixed(1)}`; }); return d + ` H${X(now).toFixed(1)}`; };
+  const dm = ms => { const d = new Date(ms); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+  const ticks = [];
+  if (span > 36 * 3600e3) {                 // days wide: one label a day (or fewer), the date
+    const ds = Math.max(1, Math.ceil(span / 86400e3 / 7));
+    for (let t = Math.ceil(t0 / 86400e3) * 86400e3; t <= t1; t += ds * 86400e3) ticks.push([t, dm(t)]);
+  } else {                                  // hours: never crowded on a phone; midnight shows the date
+    const hs = Math.max(1, Math.ceil(30 / ((W - L - RR) * 3600e3 / span)));
+    for (let t = Math.ceil(t0 / (hs * 3600e3)) * hs * 3600e3; t <= t1; t += hs * 3600e3) {
+      const x = new Date(t).getUTCHours(); ticks.push([t, x === 0 ? dm(t) : `${x % 12 || 12}${x < 12 ? "a" : "p"}`]); }
+  }
+  const yt = [Math.round(lo - pad / 2), 0, Math.round(hi + pad / 2)].filter((v, i, a) => a.indexOf(v) === i);
+  const ymark = v => v === 0 ? "$0" : (v > 0 ? "+$" : "-$") + Math.abs(v);
+  const mk = (e, real) => { const cx = X(e.t), cy = Y(e.v), lab = `${real ? "REAL" : "PAPER"} ${E(dm(e.t))} ${E(hmOf(e.t))} ${E(e.p.res || "")} ${sgn(real ? e.p.rpl : e.p.ppl)}${e.p.g ? ": " + E(e.p.g) : ""}`;
+    if (real) return `<rect class="${e.p.res === "LOSS" ? "rlo" : "rw"}" x="${(cx - 4).toFixed(1)}" y="${(cy - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${cx.toFixed(1)} ${cy.toFixed(1)})"><title>${lab}</title></rect>`;
+    return `<circle class="${e.p.res === "LOSS" ? "plo" : "pw"}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5"><title>${lab}</title></circle>`; };
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Real money and the same picks on paper, running totals">
+    ${ticks.map(([t, l]) => `<line class="grid" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="tick" x="${X(t).toFixed(1)}" y="${H - 6}" text-anchor="middle">${l}</text>`).join("")}
+    ${yt.map(v => `<text class="tick" x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${ymark(v)}</text>`).join("")}
+    <line class="zero" x1="${L}" x2="${W - RR}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>
+    <path class="ln rl" d="${path(rL)}"/>${pL ? `<path class="ln pp" d="${path(pL)}"/>` : ""}
+    ${rL.ev.map(e => mk(e, true)).join("")}${pL ? pL.ev.map(e => mk(e, false)).join("") : ""}
+    <circle class="rhead" cx="${X(now).toFixed(1)}" cy="${Y(rL.end).toFixed(1)}" r="4"><title>REAL ${sgn(rL.end)}</title></circle>
+    ${pL ? `<circle class="phead" cx="${X(now).toFixed(1)}" cy="${Y(pL.end).toFixed(1)}" r="3"><title>PAPER ${sgn(pL.end)}</title></circle>` : ""}
+  </svg>`;
+  const money = v => `<span class="${cls(v0(v))}">${sgn(v0(v))}</span>`;
+  const rec = (w, l, open) => `${num(w)}-${num(l)}${N(open) ? `<span class="sub">${num(open)} open</span>` : ""}`;
+  const head = `<tr><th></th><th>YESTERDAY</th><th>TODAY</th><th>OVERALL</th><th>W-L</th></tr>
+    <tr><td><i class="sw g"></i>REAL</td><td>${money(R.y)}</td><td>${money(R.t)}</td><td>${money(R.o)}</td><td>${rec(R.w, R.l, R.open)}</td></tr>
+    ${P ? `<tr><td><i class="sw b"></i>PAPER</td><td>${money(P.y)}</td><td>${money(P.t)}</td><td>${money(P.o)}</td><td>${rec(P.w, P.l, P.open)}</td></tr>` : ""}`;
+  const todayCt = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const tlab = ms => { const d = new Date(ms), iso = d.toISOString().slice(0, 10); return iso === todayCt ? hmOf(ms) : `${dm(ms)} ${hmOf(ms)}`; };
+  const rcell = p => p.real === 1 ? (p.rpl == null ? "open" : `${p.res ? p.res[0] + " " : ""}${money(p.rpl)}`)
+    : `<span class="neg">${p.real === "n" ? "no fill" : p.real === "u" ? "check Kalshi" : p.real === "s" ? "skipped" : "not sent"}</span>`;
+  const pcell = p => !p.twin ? "—" : p.ppl == null ? (P && !p.res ? "open" : "—") : `${p.res ? p.res[0] + " " : ""}${money(p.ppl)}`;
+  const list = picks.filter(p => p.tb != null).sort((a, b) => b.tb - a.tb).slice(0, 12);
+  const lines = list.length ? `<div class="pl hd"><span>BET</span><span>PICK</span><span class="r">PAPER</span><span class="r">REAL</span></div>`
+    + list.map(p => `<div class="pl"><span class="t">${E(tlab(p.tb))}</span><span class="g">${E(p.g)}</span><span class="r">${pcell(p)}</span><span class="r">${rcell(p)}</span></div>`).join("")
+    : `<div class="foot">No picks yet since ${E(dm(s0))} ${E(hmOf(s0))} - each one shows here with its real order beside it.</div>`;
+  const np = Array.isArray(R.np) ? R.np : [picks.length + v0(R.cut), picks.filter(p => p.real === 1).length];
+  const total = v0(np[0]), filled = v0(np[1]), missed = Math.max(0, total - filled);
+  const a = Array.isArray(R.all) ? R.all : null, en = a ? v0(a[0]) - v0(R.n) : 0;
+  const earlier = a && en > 0 ? ` · the other copy (not this one): ${num(en)} filled, ${num(v0(a[1]) - v0(R.w))}-${num(v0(a[2]) - v0(R.l))}, ${money(Math.round((v0(a[3]) - v0(R.o)) * 100) / 100)}` : "";
+  const foot = `<div class="foot">${P ? `Paper = the same picks at the same ${usd(N(R.max) || 2)} a bet, at the price the paper account got. ` : ""}`
+    + `${N(R.cut) ? `The oldest ${num(R.cut)} picks are left out for room; both lines start from their total. ` : ""}`
+    + (missed ? `<span class="neg">${num(missed)} of ${num(total)} picks got no real order filled</span>${N(R.cut) ? " (the ones still shown are in red above)" : " (in red above)"}. ` : "")
+    + `${N(R.unk) ? `<span class="neg">${num(R.unk)} real order${N(R.unk) === 1 ? "" : "s"} to check on Kalshi.</span> ` : ""}`
+    + (a ? `Every real order since Dec 6: <b>${num(a[0])}</b> filled, ${num(a[1])}-${num(a[2])}, ${money(a[3])}${earlier}.` : "") + `</div>`;
+  const state = R.on === 0 ? `<span class="neg">OFF: ${E(R.why || "not running")}</span>` : `<span class="pos">ON</span>`;
+  el.innerHTML = `<div class="pair"><div class="ph"><b>REAL vs PAPER</b><span>${E(R.trk || "")} · ${usd(N(R.max) || 2)} a bet on Kalshi · since ${E(dm(s0))} ${E(hmOf(s0))} · ${state}</span></div>
+    <table>${head}</table>${svg}
+    <div class="ph" style="margin:2px 4px 0"><span><i class="sw g"></i>real money · <i class="sw b"></i>same picks on paper</span><span>${num(filled)} filled of ${num(total)} picks</span></div>
+    ${lines}${foot}</div>`;
+  if (ph) ph.innerHTML = `<div class="paperh"><span class="paper">PAPER</span><span>Everything below is paper: no money, no orders. Your real money is only in REAL vs PAPER above.</span></div>`;
+}
 function tile(k, v, s) { return `<div class="ktile"><div class="k">${E(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
 function roiSub(r) { return r && N(r.graded) ? `<span class="${cls(r.roi)}">ROI ${pct(r.roi)}</span> · every pick, at any size` : `${num((r || {}).fills)} filled, none graded`; }
 function recSub(r) { return r && N(r.graded) ? `<span class="${cls(r.profit)}">${sgn(r.profit)}</span> on ${usd(r.staked)} · ROI ${pct(r.roi)}` : `${num((r || {}).fills)} filled, none graded`; }
@@ -606,6 +725,7 @@ function draw(k, at) {
       + `${e.final.asof ? ` - as of ${E(e.final.asof)}${N(e.final.open) ? `, ${num(e.final.open)} still open` : ""}` : ""}`;
   $("tiles").innerHTML = `<div class="ktiles">${tiles.join("")}</div>` + (rn ? `<div class="why" style="margin:-4px 2px 12px"><b>Rules v${num(rn.v)}</b> since ${E(dayLbl(rn.since))}: ${E(rn.what)}${rn.replayed ? " - every logged pick replayed under these rules" : ` - its record starts ${E(dayLbl(rn.count_from || rn.since))}`}.`
     + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}: ${E(e.what)}) ended ${rvTxt(e)}.`).join("") + `</div>` : "");
+  drawPair(k);
   try { drawRm(k); } catch (e) { $("rmbar").innerHTML = ""; }
   try { drawSrc(k); } catch (e) { $("bysrc").innerHTML = ""; }
   try { drawEdge(k); } catch (e) { $("edge").innerHTML = ""; }
@@ -701,8 +821,14 @@ function draw(k, at) {
   const days = (k.days || []).concat(Object.keys(hd).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && !xd.has(d)).map(d => ({ day: d })))
     .sort((x, y) => String(y.day).localeCompare(String(x.day))).slice(0, Math.max(21, (k.days || []).length));
   const acd = d => hd[d] && N(hd[d].w) + N(hd[d].l) ? `${num(hd[d].w)}-${num(hd[d].l)} <span class="${cls(hd[d].pl)}">${sgn(hd[d].pl)}</span>` : (hd[d] ? `${num(hd[d].bets)} open` : "—");
-  $("days").innerHTML = days.length ? `<div class="sech">BY DAY<small>every pick on Kalshi (win-loss) · the ${E(ACC)} paper account's bets and money (on earlier days, the account that was at the top that day)</small></div><div class="lsec"><table class="kt"><tr><th>DAY</th><th style="text-align:right">PRICED</th><th style="text-align:right">FILLED</th><th style="text-align:right">KALSHI</th><th style="text-align:right">${E(ACC.toUpperCase())} ACCOUNT</th>${MINE ? '<th style="text-align:right">LOGGED LINE (LIVES)</th>' : ""}</tr>
-    ${days.map(d => `<tr><td>${dayLbl(d.day)}${N(d.late) ? ` <span class="why">+${num(d.late)} late</span>` : ""}</td><td class="n">${num(d.picks)}</td><td class="n">${num(d.fills)}</td><td class="n">${N(d.w) + N(d.l) ? `${num(d.w)}-${num(d.l)}` : "—"}</td><td class="n">${acd(d.day)}</td>${MINE ? `<td class="n">${N(d.book_w) + N(d.book_l) ? `${num(d.book_w)}-${num(d.book_l)}` : "—"}</td>` : ""}</tr>`).join("")}</table></div>` : "";
+  // REAL (Scott 12/11 "all data shouls show real and paper seperately"): every real Kalshi order's day (feed real.rd,
+  // "MMDD" keys); before the first real order nothing, a day the feed left out for room "not sent", else "—" = none
+  const RV = realV2(k), rd = RV && RV.rd && typeof RV.rd === "object" ? RV.rd : null;
+  const rdc = d => { const x = rd && rd[String(d).slice(5, 7) + String(d).slice(8, 10)];
+    if (x) return `${num(x[0])}-${num(x[1])} <span class="${cls(x[2])}">${sgn(x[2])}</span>`;
+    return String(d) < REAL_FROM ? "" : RV.rdf && String(d) < RV.rdf ? '<span class="why">not sent</span>' : "—"; };
+  $("days").innerHTML = days.length ? `<div class="sech">BY DAY<small>every pick on Kalshi (win-loss) · the ${E(ACC)} paper account's bets and money (on earlier days, the account that was at the top that day)${rd ? " · REAL = your real Kalshi orders that day, every copy" : ""}</small></div><div class="lsec"><table class="kt"><tr><th>DAY</th><th style="text-align:right">PRICED</th><th style="text-align:right">FILLED</th><th style="text-align:right">KALSHI${rd ? " (PAPER)" : ""}</th><th style="text-align:right">${E(ACC.toUpperCase())} ACCOUNT${rd ? " (PAPER)" : ""}</th>${rd ? '<th style="text-align:right">REAL (KALSHI)</th>' : ""}${MINE ? '<th style="text-align:right">LOGGED LINE (LIVES)</th>' : ""}</tr>
+    ${days.map(d => `<tr><td>${dayLbl(d.day)}${N(d.late) ? ` <span class="why">+${num(d.late)} late</span>` : ""}</td><td class="n">${num(d.picks)}</td><td class="n">${num(d.fills)}</td><td class="n">${N(d.w) + N(d.l) ? `${num(d.w)}-${num(d.l)}` : "—"}</td><td class="n">${acd(d.day)}</td>${rd ? `<td class="n">${rdc(d.day)}</td>` : ""}${MINE ? `<td class="n">${N(d.book_w) + N(d.book_l) ? `${num(d.book_w)}-${num(d.book_l)}` : "—"}</td>` : ""}</tr>`).join("")}</table></div>` : "";
   const bkTop = isBook(k.head);
   $("note").innerHTML = `<p class="note2">PAPER — no account, no money, no orders.${MINE ? "" : " A research test, read only — not picks to bet."}
     ${bkTop ? `The money at the top, today's graph and the account column in BY DAY are the book account: every
@@ -748,7 +874,7 @@ let STOP = false;
 setInterval(() => { if (!STOP && !document.hidden) load(); }, 120000);
 setInterval(async () => { if (LAST && !document.hidden) { await scores(LAST.k); draw(LAST.k, LAST.at); } }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !STOP) load(); });
-addEventListener("resize", () => { if (LAST) drawChart(LAST.k); });
+addEventListener("resize", () => { if (LAST) { drawChart(LAST.k); drawPair(LAST.k); } });
 SHELL.mount("kalshi");
 load();
 </script>

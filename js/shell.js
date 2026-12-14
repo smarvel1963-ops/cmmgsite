@@ -482,6 +482,12 @@ const SHELL = (() => {
       if (t.hasAttribute("data-signin")) CMMG.signIn(); else { CMMG.signOut(); location.reload(); }
     });
     discordAsk();
+    barInit();
+  }
+  // THE MARVEL BAR (Scott 12/13 "it gave me hints i like that all our aps should do that"): "What would you like to do?" on every page, hints as you
+  // type. js/marvelbar.js = the box, js/cmmgbar.js = what it can find, js/voicefill.js = the mic in every typing box (Scott 11/24).
+  function barInit() {
+    for (const f of ["marvelbar", "cmmgbar", "voicefill"]) { const sc = document.createElement("script"); sc.src = `/js/${f}.js`; sc.async = false; document.head.appendChild(sc); }
   }
   return { mount, plan, membershipBox, who, took, tip, tipGame, momentum, UPGRADE, DISCORD, STORE, theme, setTheme, THEMES };
 })();

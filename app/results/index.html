@@ -353,6 +353,7 @@ async function load() {
     $("body").style.display = "none"; ALL = []; return;
   }
   $("soon").innerHTML = j.preview ? `<div class="pvbar">OWNER PREVIEW · Verified Results is not public yet. Only your account sees this page; members see "launch soon" until RESULTS_PUBLIC is turned on.</div>` : "";
+  RAW = JSON.stringify(j.picks || []);
   ALL = (j.picks || []).slice().sort((a, b) => String(b.date + b.time).localeCompare(String(a.date + a.time)));
   EARLY = CMMG.earliest(CMMG.byNeed(ALL, PROD)); drawRanges();     // the shown record's own first date
   $("fSport").insertAdjacentHTML("beforeend", [...new Set(ALL.map(p => p.sport))].sort().map(s => `<option>${E(s)}</option>`).join(""));
@@ -372,6 +373,22 @@ $("fQ").addEventListener("input", apply);
 $("clear").addEventListener("click", () => { $("fSport").value = ""; $("fRange").value = "30"; drawRanges(); $("fTier").value = ""; $("fRes").value = ""; $("fQ").value = ""; apply(); });
 $("prev").addEventListener("click", () => { if (PAGE > 0) { PAGE--; draw(); } });
 $("next").addEventListener("click", () => { if ((PAGE + 1) * PER < VIEW.length) { PAGE++; draw(); } });
+// the record + graphs refresh by themselves (Scott 12/13 "accurate and live as well"): every 5 minutes while the page is on
+// screen, only when a new copy came; filters, the open page of the table and the calendar stay where they are
+setInterval(async () => {
+  if (document.hidden || !ALL.length) return;
+  const ss = CMMG.session();
+  let j; try { j = await CMMG.relay(ss ? { task: "results", session: ss.token } : { task: "results" }); } catch (e) { return; }
+  const nx = j && j.ok && j.published ? (j.picks || []) : [];
+  if (!nx.length || JSON.stringify(nx) === RAW) return;
+  RAW = JSON.stringify(nx);
+  const pg = PAGE;
+  ALL = nx.slice().sort((a, b) => String(b.date + b.time).localeCompare(String(a.date + a.time)));
+  EARLY = CMMG.earliest(CMMG.byNeed(ALL, PROD));
+  apply();
+  if (pg && pg * PER < VIEW.length) { PAGE = pg; draw(); }
+}, 300000);
+let RAW = "";
 SHELL.mount("results"); load();
 </script>
 </body></html>

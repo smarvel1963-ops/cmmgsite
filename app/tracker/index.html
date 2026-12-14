@@ -370,6 +370,22 @@ $("ed").addEventListener("close", async () => {
   toast(j.ok ? (how === "remove" ? "Removed" : "Saved ✓") : (j.error || "Couldn't save. Try again."));
   load();
 });
+// the record + graphs refresh by themselves (Scott 12/13 "accurate and live as well"), like Verified Results: every 5
+// minutes while the page is on screen, redrawn only when something changed, never while a pick is being edited
+let OWED = false;
+setInterval(async () => {
+  const s = CMMG.session(); if (document.hidden || !s || !ROWS.length) return;
+  const ask = async b => { try { const j = await CMMG.relay(b); return j && j.ok ? j : null; } catch (e) { return null; } };
+  const me = await ask({ task: "mytracker", session: s.token }), cm = await ask({ task: "results" });
+  const hb = HUB ? await ask({ task: "hubrecords", session: s.token }) : null, pk = await ask({ task: "picks", session: s.token });
+  const was = JSON.stringify([ROWS, CM && CM.picks, HUB, SESSION_DAY]);
+  if (me && (me.rows || []).length) { ROWS = me.rows; AUTO_SINCE = me.auto ? me.auto_since || "" : ""; }
+  if (cm && cm.published) CM = cm;
+  if (hb && hb.hub) { HUB = hb.hub; HUB_AT = hb.at || ""; }
+  if (pk && /^\d{4}-\d\d-\d\d$/.test(pk.date || "")) SESSION_DAY = pk.date;
+  OWED = OWED || JSON.stringify([ROWS, CM && CM.picks, HUB, SESSION_DAY]) !== was;
+  if (OWED && !$("ed").open) { OWED = false; draw(); }
+}, 300000);
 SHELL.mount("tracker"); load();
 </script>
 </body></html>

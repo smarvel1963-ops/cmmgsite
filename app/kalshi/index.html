@@ -183,6 +183,14 @@ const dayLbl = d => /^\d{4}-\d\d-\d\d$/.test(String(d || "")) ? new Date(d + "T1
 const recTxt = r => !r || !N(r.graded) ? "—" : `${num(r.w)}-${num(r.l)}`;
 const ago = iso => { const t = Date.parse(iso || ""); if (!t) return "never"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 const VNAME = { KALSHI: "KALSHI", POLY: "POLYMARKET" };
+// POLYMARKET'S LIVE PRICES (Scott 12/13 "i need the graphs and mappings in our site to be accurate and live as well"):
+// its public prices ran up to 30 s late, so its record, the best-price record and the both-sides plays count only from the
+// first pick priced on its live feed (feed "plive" {since, on}; MasterHub poly_live.py). An older feed sends no plive.
+const noPoly = k => !!k.plive && !k.plive.since;
+const VENS = k => noPoly(k) ? ["KALSHI"] : ["KALSHI", "POLY", "BEST"];
+const polyNote = k => !k.plive ? "" : `<div class="why" style="margin:-4px 2px 12px"><b>Polymarket:</b> ${noPoly(k)
+  ? "its public prices ran up to 30 seconds late, so its record, the best-price record and the both-sides plays are off this page. They start again on live prices."
+  : `its record, the best-price record and the both-sides plays count from ${E(dayLbl(k.plive.since))}, when its live prices began. Before that its prices ran up to 30 seconds late.`}</div>`;
 // THE BOOK ACCOUNT (MasterHub rules v8, Scott 12/05 "Yes, make it main"): every in-rules Better Numbers alert bet once at
 // the book's line + price, 1% of $200 from Dec 5 - bets at the books, so no Kalshi / Polymarket money and no both-sides
 const BOOK_KEY = "bn";                    // = cmmg_feed_kalshi.BOOK_HEAD
@@ -516,9 +524,9 @@ function drawSrc(k) {
   if (!s.length) { el.innerHTML = ""; return; }
   const roiOf = x => N(x.staked) ? N(x.profit) / N(x.staked) : null;      // ROI holds at any bet size (Scott 11/11: 1%, not $15)
   const cell = x => x && N(x.w) + N(x.l) ? `${num(x.w)}-${num(x.l)}${roiOf(x) != null ? ` <span class="${cls(roiOf(x))}">${pct(roiOf(x))}</span>` : ""}` : `<span class="why">${num((x || {}).fills)} filled</span>`;
-  el.innerHTML = `<div class="sech">BY SOURCE<small>each source's paper record on each venue · best = the cheaper venue, picked at pick time</small></div>
-    <div class="lsec xs"><table class="kt"><tr><th>SOURCE</th><th>PICKS</th><th>KALSHI</th><th>POLYMARKET</th><th>BEST</th></tr>
-    ${s.map(x => `<tr><td>${E(MINE ? x.label : String(x.label || "").replace(/^Your\b/, "Scott's"))}</td><td class="n">${num((x.K || {}).picks)}</td><td>${cell(x.K)}</td><td>${cell(x.P)}</td><td>${cell(x.B)}</td></tr>`).join("")}</table></div>`;
+  el.innerHTML = `<div class="sech">BY SOURCE<small>each source's paper record on ${noPoly(k) ? "Kalshi" : "each venue · best = the cheaper venue, picked at pick time"}</small></div>
+    <div class="lsec xs"><table class="kt"><tr><th>SOURCE</th><th>PICKS</th><th>KALSHI</th>${noPoly(k) ? "" : "<th>POLYMARKET</th><th>BEST</th>"}</tr>
+    ${s.map(x => `<tr><td>${E(MINE ? x.label : String(x.label || "").replace(/^Your\b/, "Scott's"))}</td><td class="n">${num((x.K || {}).picks)}</td><td>${cell(x.K)}</td>${noPoly(k) ? "" : `<td>${cell(x.P)}</td><td>${cell(x.B)}</td>`}</tr>`).join("")}</table></div>`;
 }
 
 // an earlier day's pick, short (k.old): what it was, the venue it took, the result
@@ -577,7 +585,7 @@ function drawAcct(k) {
       ${(tr.list || []).length ? `<details data-k="${E(tr.key)}"${ACCT_OPEN.has(tr.key) ? " open" : ""}><summary>Bets (newest ${num(tr.list.length)})</summary>${tr.list.map(line).join("")}</details>` : ""}</div>`;
   };
   const bk = a.tracks.find(isBook);
-  el.innerHTML = `<div class="sech">REAL-RULES ACCOUNTS<small>${bk ? `the book account: ${usd(bk.start)} at the books, every Better Numbers alert bet once, one bet a game · the exchange accounts: ` : ""}${usd(st.KALSHI)} Kalshi + ${usd(st.POLY)} Polymarket since ${E(since)} · one bet per pick on the cheaper venue, ${num(a.per_game)} a game, ${num(a.spacing)} pts apart, never both sides · bets sized off the bankroll, so they grow and shrink with it · paper</small></div>
+  el.innerHTML = `<div class="sech">REAL-RULES ACCOUNTS<small>${bk ? `the book account: ${usd(bk.start)} at the books, every Better Numbers alert bet once, one bet a game · the exchange accounts: ` : ""}${usd(st.KALSHI)} Kalshi + ${usd(st.POLY)} Polymarket since ${E(since)} · one bet per pick on the cheaper venue, ${num(a.per_game)} a game, ${num(a.spacing)} pts apart, never both sides · bets sized off the bankroll, so they grow and shrink with it · paper${k.plive ? ` · their Polymarket bets ${noPoly(k) ? "so far" : `before ${E(dayLbl(k.plive.since))}`} were filled at prices up to 30 seconds late, so read the Kalshi-only and book accounts first` : ""}</small></div>
     <div class="acc2">${a.tracks.map(card).join("")}</div>`;
 }
 // THE REAL-MONEY BAR (MasterHub kalpoly_real_money, feed "rm"; Scott 12/05 "need to track kal polly and decide when to put
@@ -695,7 +703,7 @@ function draw(k, at) {
   const s = k.status || {}, age = N(s.runner_age_s), up = age != null && age < 120;
   const fedAge = Date.now() - Date.parse(at || "");
   $("status").innerHTML = `<div class="status"><span><span class="dot ${age == null ? "unk" : up ? "up" : "down"}"></span>Runner <b>${age == null ? "unknown" : up ? "up" : "down"}</b> when sent</span>
-    <span>Sent <b>${ago(at)}</b>${fedAge > 10 * 60000 ? ' <span class="neg">(stale - the page is sent every 2 min while a runner is up: the PC, or the server when the PC is off)</span>' : ""}</span>
+    <span>Sent <b>${ago(at)}</b>${fedAge > 10 * 60000 ? ' <span class="neg">(stale - this page is sent every minute while the CMMG server is up)</span>' : ""}</span>
     <span>Health <b class="${s.health === "OK" ? "pos" : "neg"}">${E(s.health || "?")}</b></span><span>${E(String(s.detail || "").split(" | all-time")[0])}</span></div>`;
   const a = (k.record || {}).all || {}, c = k.counts || {}, pr = k.price, v = k.venues || {}, h = k.head;
   // the money on this page is the 1% paper account (Scott 11/11: "use the number for total but build on 1 percent my
@@ -724,7 +732,7 @@ function draw(k, at) {
     : `Kalshi ${num(e.final.w)}-${num(e.final.l)} (ROI ${pct(e.final.roi)}), best price ${num(e.final.best_w)}-${num(e.final.best_l)} (ROI ${pct(e.final.best_roi)})`
       + `${e.final.asof ? ` - as of ${E(e.final.asof)}${N(e.final.open) ? `, ${num(e.final.open)} still open` : ""}` : ""}`;
   $("tiles").innerHTML = `<div class="ktiles">${tiles.join("")}</div>` + (rn ? `<div class="why" style="margin:-4px 2px 12px"><b>Rules v${num(rn.v)}</b> since ${E(dayLbl(rn.since))}: ${E(rn.what)}${rn.replayed ? " - every logged pick replayed under these rules" : ` - its record starts ${E(dayLbl(rn.count_from || rn.since))}`}.`
-    + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}: ${E(e.what)}) ended ${rvTxt(e)}.`).join("") + `</div>` : "");
+    + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}: ${E(e.what)}) ended ${rvTxt(e)}.`).join("") + `</div>` : "") + polyNote(k);
   drawPair(k);
   try { drawRm(k); } catch (e) { $("rmbar").innerHTML = ""; }
   try { drawSrc(k); } catch (e) { $("bysrc").innerHTML = ""; }
@@ -765,9 +773,9 @@ function draw(k, at) {
         <div class="why">posted on ${E((r.boards || []).join(", "))}</div></div>
         <div class="kx">${kx}</div><div class="r"><span>${r.bwhy ? E(r.bwhy) : ""}</span></div></div>`;
     };
-    const ln = bd.lines, lnTxt = ln ? ["KALSHI", "POLY", "BEST"].map(v => `${v === "BEST" ? "best" : v === "POLY" ? "Polymarket" : "Kalshi"} ${recTxt(ln[v])}${N((ln[v] || {}).graded) ? ` <span class="${cls(ln[v].roi)}">ROI ${pct(ln[v].roi)}</span>` : ""}`).join(" · ") : "";
+    const ln = bd.lines, lnTxt = ln ? VENS(k).map(v => `${v === "BEST" ? "best" : v === "POLY" ? "Polymarket" : "Kalshi"} ${recTxt(ln[v])}${N((ln[v] || {}).graded) ? ` <span class="${cls(ln[v].roi)}">ROI ${pct(ln[v].roi)}</span>` : ""}`).join(" · ") : "";
     $("boards").innerHTML = `<div class="sech">BOARD PICKS · TENNIS<small>every posted tennis pick priced on both venues before the match (no ITF on Polymarket) · ${num(bd.n)} so far · every one also counts in the totals, today's picks, BY SOURCE and the accounts above (the Nov 11 ones had started before they could be priced) · pregame game lines (ML + totals) stopped 11/11 - their earlier rows stay below</small></div>
-      <div class="ktiles">${["KALSHI", "POLY", "BEST"].map(v => tile("TENNIS · " + (v === "BEST" ? "BEST PRICE" : VNAME[v]), recTxt(rc[v]), roiSub(rc[v]))).join("")}</div>` +
+      <div class="ktiles">${VENS(k).map(v => tile("TENNIS · " + (v === "BEST" ? "BEST PRICE" : VNAME[v]), recTxt(rc[v]), roiSub(rc[v]))).join("")}</div>` +
       (ln ? `<div class="why" style="margin:-4px 2px 10px">Game lines priced before 11/11 (${num(bd.n_lines)}, not in the tennis record): ${lnTxt}</div>` : "") +
       ((bd.rows || []).length ? `<div class="lsec">${bd.rows.map(brow).join("")}</div>` : `<div class="empty">No tennis picks priced yet. Each one is priced on both venues as its board posts it, before the match starts.</div>`);
   } else $("boards").innerHTML = "";
@@ -789,12 +797,12 @@ function draw(k, at) {
     };
     const why = Object.entries(pq.why || {}).map(([w, n]) => `${E(w)} ×${num(n)}`).join(" · ");
     ppEl.innerHTML = `<div class="sech">PRIZEPICKS TOP 10 · ON KAL/POLY<small>every published PrizePicks top-10 pick priced on both exchanges before its game, where the exchange lists the same player, stat and line (OVER 2.5 = YES on 3+, UNDER 2.5 = NO on 3+) · ${num(pq.n)} picks${pq.since ? " since " + E(dayLbl(pq.since)) : ""}, ${num(pq.listed)} listed on an exchange · paper, beside the ${E(ACC)} test - never in its totals, graph or accounts</small></div>
-      <div class="ktiles">${["KALSHI", "POLY", "BEST"].map(v => tile("PP · " + (v === "BEST" ? "BEST PRICE" : VNAME[v]), recTxt(rc[v]), roiSub(rc[v]))).join("")}${tile("PP · AT PRIZEPICKS", ppTxt(ps), `the same filled picks · every pick ${ppTxt(pa)}`)}</div>` +
+      <div class="ktiles">${VENS(k).map(v => tile("PP · " + (v === "BEST" ? "BEST PRICE" : VNAME[v]), recTxt(rc[v]), roiSub(rc[v]))).join("")}${tile("PP · AT PRIZEPICKS", ppTxt(ps), `the same filled picks · every pick ${ppTxt(pa)}`)}</div>` +
       (why ? `<div class="why" style="margin:-4px 2px 10px">Not priced: ${why}</div>` : "") +
       ((pq.rows || []).length ? `<div class="lsec">${pq.rows.map(prow).join("")}</div>` : `<div class="empty">No PrizePicks top-10 pick priced yet. Each one is priced on both exchanges once, when the top 10 posts, before its game starts.</div>`);
   } else if (ppEl) ppEl.innerHTML = "";
   const b = k.both;
-  if (b) {
+  if (b && !noPoly(k)) {
     const sa = (b.summary || {}).ARB || {}, sm = (b.summary || {}).MIDDLE || {}, ru = b.rules || {};
     const legs = p => (p.legs || []).map(l => `${E(VNAME[l.v] || l.v)} ${E(l.s)} ${num(l.k, 1)} @ ${num(N(l.px) * 100, 1)}¢`).join(" + ");
     const res = p => p.status === "GRADED" ? `<span class="rb ${p.result === "ONE LEG" ? "ONE" : E(p.result)}">${E(p.result)}</span> <span class="${cls(p.profit)}">${sgn(p.profit)}</span>` : '<span class="rb OPEN">OPEN</span>';
@@ -802,7 +810,7 @@ function draw(k, at) {
       : p.f === "1" ? '<div class="why">second leg gone 5 s later - the accounts count one leg</div>'
       : p.f === "U" ? '<div class="why">no 5 s fill check - not in the accounts</div>'
       : p.f === "W" ? '<div class="why">second leg cost more 5 s later - the accounts count a loss</div>' : "";
-    $("both").innerHTML = `<div class="sech">BOTH SIDES<small>Kalshi vs Polymarket, every live game, every minute · dollars at the scanner's own pair size, both legs on paper (the accounts size their own, skip 3¢+ gaps and count a vanished second leg as one leg) · ${num(b.scans_today)} scans today${b.last_scan_at ? `, last ${E(String(b.last_scan_at).slice(11, 16))} (${num(b.last_live_games)} live games)` : ""}</small></div>
+    $("both").innerHTML = `<div class="sech">BOTH SIDES<small>Kalshi vs Polymarket, every live game, every 10 seconds, both on live prices · dollars at the scanner's own pair size, both legs on paper (the accounts size their own, skip 3¢+ gaps and count a vanished second leg as one leg) · ${num(b.scans_today)} scans today${b.last_scan_at ? `, last ${E(String(b.last_scan_at).slice(11, 16))} (${num(b.last_live_games)} live games)` : ""}</small></div>
       <div class="ktiles">${tile("ARBS (PROFIT EITHER WAY)", num(sa.found), N(sa.graded) ? `${num(sa.graded)} graded · <span class="${cls(sa.profit)}">${sgn(sa.profit)}</span> on ${usd(sa.outlay)}` : `a pair under $${num(ru.arb_max, 2)} per $1, fees in`)}
       ${tile("MIDDLES (WIN BOTH IN THE WINDOW)", num(sm.found), N(sm.graded) ? `hit ${num(sm.hits)} of ${num(sm.graded)} · <span class="${cls(sm.profit)}">${sgn(sm.profit)}</span> on ${usd(sm.outlay)}` : `a pair up to $${num(ru.middle_max, 2)} per $1`)}</div>` +
       ((b.plays || []).length ? `<div class="lsec xs"><table class="kt"><tr><th>TIME</th><th>GAME</th><th>PLAY</th><th style="text-align:right">PER $1</th><th style="text-align:right">PAIRS</th><th style="text-align:right">RESULT</th></tr>
@@ -860,7 +868,7 @@ async function load() {
   if (!j.ok) { gate(E(j.error || "Sign in again to continue."), /sign in/i.test(j.error || "")); return; }
   try { sessionStorage.setItem("cmmg.kalshi.see", j.denied ? "0" : "1"); } catch (e) {}   // the menu's chip
   if (j.denied) { STOP = true; gate("<b>Not open yet.</b> This page is not open to members yet."); return; }
-  if (!j.kalshi) { gate("<b>No data yet.</b> The PC sends this page every 2 minutes once the feed switch is on."); return; }
+  if (!j.kalshi) { gate("<b>No data yet.</b> This page is sent every minute once the feed switch is on."); return; }
   MINE = j.owner !== false;
   $("heroSrc").textContent = MINE ? "YOUR LIVES LOCKS" : "SCOTT'S LIVES LOCKS";
   $("gate").innerHTML = MINE ? "" : `<div class="soonbar"><span><b>PAPER TEST — read only, not picks.</b> No money is bet. The money up top bets CMMG's Better Numbers alerts at the book's price; below, CMMG's live picks are priced on Kalshi and Polymarket the moment they're made, then graded, to see which venue pays best.</span></div>`;
@@ -869,9 +877,10 @@ async function load() {
   await scores(j.kalshi);
   draw(j.kalshi, j.at);
 }
-// the runner sends this page every 2 min (Scott 11/10 "it should react more frequently"); scores + colors every 30 s
+// the runner sends this page every minute and it is read every minute (2 min until 12/13; Scott 11/10 "it should react more
+// frequently", 12/13 "accurate and live"); scores + colors every 30 s
 let STOP = false;
-setInterval(() => { if (!STOP && !document.hidden) load(); }, 120000);
+setInterval(() => { if (!STOP && !document.hidden) load(); }, 60000);
 setInterval(async () => { if (LAST && !document.hidden) { await scores(LAST.k); draw(LAST.k, LAST.at); } }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !STOP) load(); });
 addEventListener("resize", () => { if (LAST) { drawChart(LAST.k); drawPair(LAST.k); } });

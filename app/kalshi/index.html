@@ -732,7 +732,7 @@ function draw(k, at) {
     : `Kalshi ${num(e.final.w)}-${num(e.final.l)} (ROI ${pct(e.final.roi)}), best price ${num(e.final.best_w)}-${num(e.final.best_l)} (ROI ${pct(e.final.best_roi)})`
       + `${e.final.asof ? ` - as of ${E(e.final.asof)}${N(e.final.open) ? `, ${num(e.final.open)} still open` : ""}` : ""}`;
   $("tiles").innerHTML = `<div class="ktiles">${tiles.join("")}</div>` + (rn ? `<div class="why" style="margin:-4px 2px 12px"><b>Rules v${num(rn.v)}</b> since ${E(dayLbl(rn.since))}: ${E(rn.what)}${rn.replayed ? " - every logged pick replayed under these rules" : ` - its record starts ${E(dayLbl(rn.count_from || rn.since))}`}.`
-    + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}: ${E(e.what)}) ended ${rvTxt(e)}.`).join("") + `</div>` : "") + polyNote(k);
+    + (ru.earlier || []).filter(e => e.final).map(e => ` v${num(e.v)} (${E(dayLbl(e.since))} - ${E(dayLbl(e.until))}${e.what ? ": " + E(e.what) : ""}) ended ${rvTxt(e)}.`).join("") + `</div>` : "") + polyNote(k);
   drawPair(k);
   try { drawRm(k); } catch (e) { $("rmbar").innerHTML = ""; }
   try { drawSrc(k); } catch (e) { $("bysrc").innerHTML = ""; }
@@ -750,7 +750,7 @@ function draw(k, at) {
   [...rows.filter(r => rowDay(r) !== cd).map(r => [r, row]), ...(k.old || []).map(r => [r, oldRow])]
     .forEach(([r, fn]) => { (byDay[rowDay(r)] = byDay[rowDay(r)] || []).push({ r, fn }); });
   $("rows").innerHTML = `<div class="sech">TODAY'S PICKS<small>${E(dayLbl(cd))}${today.length ? ` · ${ofAll(cd, today.length)}` : ""}</small></div>` +
-    (today.length ? `<div class="lsec">${today.map(row).join("")}</div>` : `<div class="empty">No picks yet today. Auto Lives, ${LOCKS()}, football Lives and tennis make them; they show here within a few minutes.</div>`);
+    (today.length ? `<div class="lsec">${today.map(row).join("")}</div>` : N((dayRow(cd) || {}).picks) ? `<div class="empty">${num(dayRow(cd).picks)} pick${N(dayRow(cd).picks) === 1 ? "" : "s"} so far today, not listed: the page's room is full. The day's record is in BY DAY below.</div>` : `<div class="empty">No picks yet today. Auto Lives, ${LOCKS()}, football Lives and tennis make them; they show here within a few minutes.</div>`);
   // an earlier day with picks but none carried (a busy night fills the page's room - today first): said so, never hidden
   const missing = (k.days || []).filter(x => x.day !== cd && !byDay[x.day] && N(x.picks)).map(x => x.day);
   const ds = [...new Set([...Object.keys(byDay), ...missing])].sort().reverse();

@@ -489,5 +489,7 @@ const SHELL = (() => {
   function barInit() {
     for (const f of ["marvelbar", "cmmgbar", "voicefill"]) { const sc = document.createElement("script"); sc.src = `/js/${f}.js`; sc.async = false; document.head.appendChild(sc); }
   }
+  // THE GREEN UPDATE BUTTON at the top of every page (Scott 12/15; js/updbar.js). Not in mount(): it has to show even when a page's own code breaks.
+  addEventListener("DOMContentLoaded", () => { const sc = document.createElement("script"); sc.src = "/js/updbar.js"; document.head.appendChild(sc); });
   return { mount, plan, membershipBox, who, took, tip, tipGame, momentum, UPGRADE, DISCORD, STORE, theme, setTheme, THEMES };
 })();

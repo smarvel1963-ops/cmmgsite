@@ -3,9 +3,9 @@
  * fast and shows its frame offline. Picks, sign-in and My Tracker always go live to the CMMG relay (another origin,
  * POST) and are never cached - a member never sees an old board from the cache. Only successful responses are stored.
  * Bump VERSION on every release of the frame. */
-const VERSION = "cmmg-app-v83";   // v83 12/13: the Marvel Bar (js/marvelbar.js, js/cmmgbar.js, js/voicefill.js); v81 11/20: js/livescore.js (ICE board live scores); v82: My Games on it (scores refresh)
+const VERSION = "cmmg-app-v84";   // v84 12/15: the green update button (js/updbar.js + app/version.json: bump all three numbers together); v83 12/13: the Marvel Bar (js/marvelbar.js, js/cmmgbar.js, js/voicefill.js); v81 11/20: js/livescore.js (ICE board live scores); v82: My Games on it (scores refresh)
 const CORE = ["/app/", "/app/welcome/", "/app/dashboard/", "/app/results/", "/app/scores/", "/app/game/", "/app/schedule/", "/app/lives/", "/app/tennis/", "/app/ufc/", "/app/golf/", "/app/horses/", "/app/f1/", "/app/nascar/", "/app/team/", "/app/standings/", "/app/player/", "/app/alerts/", "/app/learn/", "/app/sport/", "/app/mygames/", "/app/tracker/", "/app/account/", "/app/tools/", "/app/community/", "/app/soon/",
-  "/css/app.css", "/css/motor.css", "/css/sportbg.css", "/js/cmmg.js", "/js/motor.js", "/js/shell.js", "/js/icons.js", "/js/icons-color.js", "/js/livescore.js", "/js/marvelbar.js", "/js/cmmgbar.js", "/js/voicefill.js", "/img/splash.jpg", "/img/lion_64.png", "/img/icon_192.png", "/img/crest.jpg"];
+  "/css/app.css", "/css/motor.css", "/css/sportbg.css", "/js/cmmg.js", "/js/motor.js", "/js/shell.js", "/js/icons.js", "/js/icons-color.js", "/js/livescore.js", "/js/marvelbar.js", "/js/cmmgbar.js", "/js/voicefill.js", "/js/updbar.js", "/img/splash.jpg", "/img/lion_64.png", "/img/icon_192.png", "/img/crest.jpg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})))));
   self.skipWaiting();
@@ -16,6 +16,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;          // relay / Discord / anything else: untouched
+  if (u.pathname === "/app/version.json") return;                                  // the update check is always live, never from the cache
+  if (e.request.cache === "reload" && e.request.destination === "") return;        // the update button's fresh fetch: a failure must really fail
   // pages, scripts and styles: NETWORK FIRST so members always run the newest release; the cache is only the offline
   // fallback. Images: cache first (they don't change between releases).
   const page = e.request.mode === "navigate", img = /\.(png|jpe?g|webp|svg)$/i.test(u.pathname);

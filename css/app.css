@@ -71,6 +71,7 @@ dialog label { display:block; font-size:13px; color:var(--dim); margin:8px 0 4px
 dialog input { width:100%; padding:9px; border-radius:8px; border:1px solid var(--line); background:#081325; color:var(--text); font:inherit; }
 .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#16a34a; color:#fff; padding:10px 16px; border-radius:10px; font-weight:700; display:none; }
 .rg { color:var(--dim); font-size:12px; text-align:center; padding:20px 16px 30px; }
+.footsend { max-width:640px; margin:18px auto 0; padding:0 16px; } .ms-send { grid-column:1 / -1; } .ms-send .as-row { margin-top:0; }
 
 .rail a.soonlink { opacity:.55; }
 .page-h { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:6px; }

@@ -11,7 +11,8 @@
 (function () {
   "use strict";
   if (window.CMMGUPD) return;
-  const VERSION = "84", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
+  const VERSION = "85", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
+  const NEWS = "New: Send an app to someone. Every app we make, at the bottom of each page and under More.";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
   let next = "", busy = false, weak = false, asked = 0;
 
   document.head.insertAdjacentHTML("beforeend", `<style id="updCss">
@@ -70,14 +71,14 @@
     try { sessionStorage.setItem(MARK, next); } catch (e) { /* private mode: it updates without the thank-you line */ }
     location.reload();
   }
-  function say(text) {
+  function say(text, ms) {
     document.getElementById("updSay")?.remove();
     const el = document.createElement("div"); el.id = "updSay"; el.setAttribute("role", "status"); document.body.appendChild(el);
-    el.textContent = text; setTimeout(() => el.remove(), 6000);
+    el.textContent = text; setTimeout(() => el.remove(), ms || 6000);
   }
   function worked() {                                           // said once, and only when the new number really arrived
     let v = null; try { v = sessionStorage.getItem(MARK); sessionStorage.removeItem(MARK); } catch (e) { /* private mode */ }
-    if (v && Number(VERSION) >= Number(v)) say(`✅ Updated: you have the newest CMMG app (version ${VERSION})`);
+    if (v && Number(VERSION) >= Number(v)) say(`✅ Updated: you have the newest CMMG app (version ${VERSION})${NEWS ? ". " + NEWS : ""}`, 11000);
   }
   function versionLine() {                                      // at the foot of every page, Settings too
     const foot = document.querySelector("p.rg"), html = `CMMG app version ${VERSION} <button type="button" id="updAsk">Check for updates</button>`;

@@ -464,12 +464,12 @@ const SHELL = (() => {
       <div class="moresheet" id="moreSheet" hidden><div class="ms-bg" data-more></div><div class="ms-panel"><div class="ms-grab"></div>` +
       MENU.flatMap(([, items]) => items).filter(([k]) => !TABS.some(([t]) => t === k)).map(([k, i, label, href]) =>
         `<a class="${k === active ? "on" : ""}" href="${href}">${ic(i)}${E(label)}</a>`).join("") +
-      `<div class="ms-foot"><a href="/">${ic("home")}cmmgsports.com</a>${CMMG.session() ? `<button data-signout>${ic("shield")}Sign out</button>` : `<button data-signin>${ic("shield")}Sign in with Discord</button>`}</div></div></div>`);
+      `<div class="ms-send" data-appsend="cmmg"></div><div class="ms-foot"><a href="/">${ic("home")}cmmgsports.com</a>${CMMG.session() ? `<button data-signout>${ic("shield")}Sign out</button>` : `<button data-signin>${ic("shield")}Sign in with Discord</button>`}</div></div></div>`);
     document.addEventListener("click", e => {
       if (!e.target.closest("[data-more]")) return;
       const sh = document.getElementById("moreSheet"); sh.hidden = !sh.hidden;
     });
-    document.body.insertAdjacentHTML("beforeend", `<p class="rg">Information and entertainment only - no wagering in this app. Picks are opinions. No guarantee, and past results don't promise future ones. We don't take bets or hold funds.
+    document.body.insertAdjacentHTML("beforeend", `<div class="footsend" data-appsend="cmmg"></div><p class="rg">Information and entertainment only - no wagering in this app. Picks are opinions. No guarantee, and past results don't promise future ones. We don't take bets or hold funds.
       21+ (18+ where allowed). Bet only where it's legal for you. Gambling problem? Call or text <b>1-800-GAMBLER</b>. CMMG Sports Edge is not affiliated with or endorsed by any league, team or sportsbook; team names are used for identification only. <a href="/privacy/">Privacy</a> · <a href="/delete-account/">Delete account</a></p>`);
     tiles(); let tq = 0; new MutationObserver(() => { if (!tq) tq = requestAnimationFrame(() => { tq = 0; tiles(); }); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
     cine(); new MutationObserver(() => { if (document.querySelector("main .thero:not(.cine)")) cine(); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
@@ -486,8 +486,9 @@ const SHELL = (() => {
   }
   // THE MARVEL BAR (Scott 12/13 "it gave me hints i like that all our aps should do that"): "What would you like to do?" on every page, hints as you
   // type. js/marvelbar.js = the box, js/cmmgbar.js = what it can find, js/voicefill.js = the mic in every typing box (Scott 11/24).
+  // js/appsend.js = "Send an app to someone", the list of all our apps (Scott 11/24, 12/16): last in the More sheet and at the foot of every page.
   function barInit() {
-    for (const f of ["marvelbar", "cmmgbar", "voicefill"]) { const sc = document.createElement("script"); sc.src = `/js/${f}.js`; sc.async = false; document.head.appendChild(sc); }
+    for (const f of ["marvelbar", "cmmgbar", "voicefill", "appsend"]) { const sc = document.createElement("script"); sc.src = `/js/${f}.js`; sc.async = false; document.head.appendChild(sc); }
   }
   // THE GREEN UPDATE BUTTON at the top of every page (Scott 12/15; js/updbar.js). Not in mount(): it has to show even when a page's own code breaks.
   addEventListener("DOMContentLoaded", () => { const sc = document.createElement("script"); sc.src = "/js/updbar.js"; document.head.appendChild(sc); });

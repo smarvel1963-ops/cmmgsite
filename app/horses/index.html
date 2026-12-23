@@ -122,7 +122,7 @@ function drawNext() {
   if (!up) { $("next").innerHTML = ""; return; }
   const s = until(up.time);
   $("next").innerHTML = `<div class="nextp"><div style="min-width:0"><div class="lb">NEXT POST${up.locked ? "" : ` · ${E(up.course).toUpperCase()} · RACE ${E(up.race ?? "")}`}</div>
-    ${up.locked ? `<div class="hz"><span class="hn">Members-only pick</span></div><div class="meta">${ICON.ui("lock")} Unlock with your CMMG Discord membership</div>`
+    ${up.locked ? `<div class="hz"><span class="hn">Members-only pick</span></div><div class="meta">${ICON.ui("lock")} ${SHELL.STORE ? "For CMMG members" : "Unlock with your CMMG Discord membership"}</div>`
       : `<div class="hz">${cloth(up.num)}<span class="hn">${E(up.horse)}</span></div>
          <div class="meta">${up.jockey ? `Jockey <b>${E(up.jockey)}</b> · ` : ""}<b>${E(betLabel(up))}</b>${up.ml ? ` · ML <b>${E(up.ml)}</b>` : ""} · post ${ct(up.time)} CT</div>`}</div>
     <div class="cd"><b data-cd-big="${E(up.time)}">${fmtCd(s)}</b><span>TO POST</span></div></div>`;

@@ -16,7 +16,7 @@ h1{font-size:28px}h2{font-size:18px;margin-top:28px;color:#7fd8ff}a{color:#7fd8f
   <li><b>Your Discord identity, when you sign in with Discord:</b> your Discord user ID, display name and profile picture, and which CMMG Discord roles you have. We use them to show your name and to decide which picks your membership includes. We never see your Discord password.</li>
   <li><b>Picks you track:</b> when you tap "I Took This Pick", we save that pick with the odds, units, sportsbook and note you enter, so My Tracker can grade it.</li>
 </ul>
-<p>That's all. No ads, no advertising trackers, no analytics, no contacts, no location, and no payment details. Payments for paid plans happen on Winible, outside this site and app, under Winible's own policy.</p>
+<p>That's all. No ads, no advertising trackers, no analytics, no contacts, no location, and no payment details.<span class="web-only"> Payments for paid plans happen on Winible, outside this site and app, under Winible's own policy.</span></p>
 
 <h2>Where it's kept</h2>
 <p>Tracked picks are stored on CMMG's server (Google Apps Script) linked to your Discord user ID. Your sign-in is a signed token kept on your own device for up to 24 hours. Settings such as your preferred view are kept only in your browser. Everything travels over encrypted HTTPS.</p>
@@ -37,4 +37,7 @@ h1{font-size:28px}h2{font-size:18px;margin-top:28px;color:#7fd8ff}a{color:#7fd8f
 
 <h2>Changes and contact</h2>
 <p>If this policy changes, the date above changes. Questions: <a href="mailto:smarvel1963@gmail.com">smarvel1963@gmail.com</a>.</p>
-</main></body></html>
+</main>
+<script>/* Google Play app (12/22, payments rule): inside the Play app (?src=play, kept for the session by js/shell.js) the payment-site sentences are hidden and the back link goes to the app, not the front page with the plans */
+try { if (sessionStorage.getItem("cmmg.store") === "play") { document.querySelectorAll(".web-only").forEach(e => e.remove()); document.querySelectorAll('a[href="/"]').forEach(a => a.setAttribute("href", "/app/")); } } catch (e) {}</script>
+</body></html>

@@ -41,7 +41,7 @@
       if (!PICKS.length) { el.innerHTML = `<div class="box"><h3>OUR PICKS</h3><p class="game">Our ${E(cfg.name)} picks for ${NEXT ? `the ${E(NEXT.label)}` : "the next race"} post race week — check back soon.</p></div>`; return; }
       const race = PICKS.find(p => p.game) ? PICKS.find(p => p.game).game : "";
       el.innerHTML = `<div class="box"><h3>OUR PICKS${race ? ` · ${E(race).toUpperCase()}` : ""}</h3><div class="dgrid">${PICKS.map((p, i) => {
-        if (p.locked) return `<div class="dcard lk"><div class="pos">${i + 1}</div><div class="dn">${ICON.ui("lock")} Members-only pick</div><div class="dm">Unlock with your CMMG Discord membership</div>
+        if (p.locked) return `<div class="dcard lk"><div class="pos">${i + 1}</div><div class="dn">${ICON.ui("lock")} Members-only pick</div><div class="dm">${SHELL.STORE ? "For CMMG members" : "Unlock with your CMMG Discord membership"}</div>
           ${SHELL.STORE ? "" : `<a class="btn pro" style="text-decoration:none;margin-top:8px" href="${SHELL.UPGRADE}">Unlock</a>`}</div>`;
         const sc = scoreOf(p);
         return `<div class="dcard"><div class="pos">${i + 1}</div><div class="mk">${E(MKT(p.market))}</div><div class="dn">${E(driverOf(p))}</div>

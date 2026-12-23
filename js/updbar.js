@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   if (window.CMMGUPD) return;
-  const VERSION = "87", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
+  const VERSION = "88", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
   const NEWS = "New: Grant Hub, our newest app, is on the list of all our apps to send (under More).";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
   let next = "", busy = false, weak = false, asked = 0;
 

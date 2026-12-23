@@ -145,7 +145,7 @@ function draw() {
   const signedIn = !!CMMG.session();
   if (VIEW === "advanced") {
     el.innerHTML = `<table><tr><th>TIME (CT)</th><th>SPORT</th><th>MATCHUP</th><th>PICK</th><th>ODDS</th><th>BOOK</th><th>TAG</th><th></th></tr>` + list.map(p => p.locked
-      ? `<tr><td>${ct(p.time)}</td><td>${sp(p.sport)}</td><td colspan="4" class="lockmsg">${ICON.ui("lock")} Premium pick — <a href="${UPGRADE}">unlock on Discord</a></td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td><td></td></tr>`
+      ? `<tr><td>${ct(p.time)}</td><td>${sp(p.sport)}</td><td colspan="4" class="lockmsg">${ICON.ui("lock")} Premium pick — ${SHELL.STORE ? "members only" : `<a href="${UPGRADE}">unlock on Discord</a>`}</td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td><td></td></tr>`
       : `<tr><td>${ct(p.time)}${p.tv ? `<div class="game">${ICON.ui("tv")} ${E(p.tv)}</div>` : ""}</td><td>${sp(p.sport)}</td><td>${matchup(p) || ""} <span class="game">${E(p.game)}</span></td><td><b>${E(p.bet)}</b></td><td>${odds(p.odds)}</td><td>${E(p.book)}</td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td>
          <td><button class="btn go" data-took="${E(p.id)}">I Took This</button></td></tr>`).join("") + `</table>`;
     return;
@@ -154,7 +154,7 @@ function draw() {
     ? `<div class="card locked sp-${fam(p.sport)}"><div class="when"><b>${ct(p.time)}</b><span>${sp(p.sport)}</span></div>
         <div><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span><div class="pick">Premium pick hidden</div>
         <div class="lockmsg">${ICON.ui("lock")} Members only — your access comes from your CMMG Discord membership.</div></div>
-        <div class="right"><a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block" href="${UPGRADE}">Unlock on Discord</a></div></div>`
+        <div class="right">${SHELL.STORE ? "" : `<a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block" href="${UPGRADE}">Unlock on Discord</a>`}</div></div>`
     : `<div class="card sp-${fam(p.sport)} ${RES[p.result] ? "graded r-" + p.result : ""}"><div class="when"><b>${RES[p.result] ? '<span class="final">FINAL</span> ' : ""}${ct(p.time)}</b><span>${p.market ? E(p.market) : sp(p.sport)}</span>${watch(p)}</div>
         <div><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span> ${p.need === "free" ? '<span class="pill">FREE PICK</span>' : ""}
           <div class="pick" style="margin-top:6px">${E(p.bet)}</div><div class="game">${matchup(p)} ${E(p.game)}</div>
@@ -211,7 +211,7 @@ function side() {
   const vis = PICKS.filter(p => !p.locked && !p.result);
   const top = vis.slice().sort((a, b) => (TIER_ORDER[a.tier] ?? 9) - (TIER_ORDER[b.tier] ?? 9) || (Number(b.units) || 0) - (Number(a.units) || 0) || String(a.time).localeCompare(String(b.time))).slice(0, 5);
   document.getElementById("topPlays").innerHTML = top.length ? top.map((p, i) => `<div class="tp"><span class="n">${i + 1}</span><span><b>${E(p.bet)}</b><div class="game">${sp(p.sport)} · ${odds(p.odds)}${p.units ? " · " + E(p.units) + "u" : ""}</div></span><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></div>`).join("")
-    : (PICKS.some(p => p.locked) ? `Members-only picks today. <a href="${UPGRADE}" style="color:var(--ice)">See plans</a>` : "No open picks right now.");
+    : (PICKS.some(p => p.locked) ? `Members-only picks today.${SHELL.STORE ? "" : ` <a href="${UPGRADE}" style="color:var(--ice)">See plans</a>`}` : "No open picks right now.");
   const mk = m => { m = String(m || "").toUpperCase(); return /TOTAL/.test(m) ? "Total" : /SPREAD|RUN ?LINE|PUCK ?LINE/.test(m) ? "Spread" : /ML|MONEY/.test(m) ? "Moneyline" : /PROP/.test(m) ? "Prop" : "Other"; };
   const open = PICKS.filter(p => !p.locked), cnt = k => open.filter(p => mk(p.market) === k).length;
   document.getElementById("typeDonut").innerHTML = donut([["Spread", cnt("Spread"), "#3b82f6"], ["Total", cnt("Total"), "#22c55e"], ["Moneyline", cnt("Moneyline"), "#facc15"], ["Prop", cnt("Prop"), "#a78bfa"], ["Other", cnt("Other"), "#64748b"]]);

@@ -57,6 +57,7 @@ const QA = [
   ["Responsible", "I need help with gambling", "Call or text <b>1-800-GAMBLER</b> any time — free and confidential. Set limits, never chase losses, and only bet what you can afford to lose.", "help problem addiction gambler limit responsible"],
 ];
 if (SHELL.STORE) QA.splice(0, QA.length, ...QA.filter(x => !/membership|paid/i.test(x[1])));   // Play build: no purchase talk
+if (SHELL.STORE) QA.forEach(x => { x[2] = x[2].replace(", so you never pay twice.", "."); });   // 12/22 Play review: no pay words in the answers either
 const TOPICS = [...new Set(QA.map(x => x[0]))]; let TOPIC = "";
 $("topics").innerHTML = `<button class="chip on" data-t="">All</button>` + TOPICS.map(t => `<button class="chip" data-t="${E(t)}">${E(t)}</button>`).join("");
 const words = s => s.toLowerCase().replace(/[^a-z0-9% ]/g, " ").split(/\s+/).filter(w => w.length > 1 && !["the", "do", "is", "what", "how", "my", "an", "of", "to", "does", "can", "why", "and", "for", "on", "in", "it", "me", "you", "are"].includes(w));

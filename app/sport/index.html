@@ -170,7 +170,7 @@ function topPicks() {
     ? `<div class="card locked sp-${FAM}"><div class="when"><b>${ctT(p.time)}</b><span>${ICON.sport(L)} ${E(SPN)}</span></div>
         <div><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span><div class="pick">Premium pick hidden</div>
         <div class="lockmsg">${ICON.ui("lock")} Members only — your access comes from your CMMG Discord membership.</div></div>
-        <div class="right"><a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block" href="${SHELL.UPGRADE}">Unlock on Discord</a></div></div>`
+        <div class="right">${SHELL.STORE ? "" : `<a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block" href="${SHELL.UPGRADE}">Unlock on Discord</a>`}</div></div>`
     : `<div class="card sp-${FAM} ${RES[p.result] ? "graded r-" + p.result : ""}"><div class="when"><b>${RES[p.result] ? '<span class="final">FINAL</span> ' : ""}${ctT(p.time)}</b><span>${p.market ? E(p.market) : ICON.sport(L) + " " + E(SPN)}</span>${p.tv ? `<div class="tv">${ICON.ui("tv")} ${E(p.tv)}</div>` : ""}</div>
         <div><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span> ${p.need === "free" ? '<span class="pill">FREE PICK</span>' : ""}
           <div class="pick" style="margin-top:6px">${E(p.bet)}</div><div class="game">${E(p.game)}</div></div>

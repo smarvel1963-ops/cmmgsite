@@ -10,6 +10,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* Google Play app (12/22, payments rule): this page lists the paid plans with prices and buy links, so inside the Play app (?src=play, kept for the session by js/shell.js) it goes straight to the app */
+try { if (sessionStorage.getItem("cmmg.store") === "play" || /[?&]src=(play|twa)\b/.test(location.search)) location.replace("/app/" + location.search); } catch (e) {}</script>
 <title>CMMG Sports Edge</title>
 <meta name="description" content="CMMG Sports Edge: sports picks built on data and discipline. Free picks in our Discord, every result posted, wins and losses. Analyze. Execute. Profit.">
 <meta property="og:title" content="CMMG Sports Edge">

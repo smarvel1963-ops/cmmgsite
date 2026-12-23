@@ -16,7 +16,10 @@ h1{font-size:28px}a{color:#7fd8ff}p,li{color:#c9dcef}.btn{display:inline-block;b
 </ol>
 <a class="btn" href="/app/account/#delete">Go to Delete my account &amp; data</a>
 <p style="margin-top:22px"><b>What is deleted:</b> every pick you saved to My Tracker, with your odds, units, sportsbook and notes. It's removed right away and can't be recovered. You're also signed out on that device.</p>
-<p><b>What is not affected:</b> your Discord account and Discord roles, and any paid plan on Winible. Cancel a plan on Winible.</p>
+<p><b>What is not affected:</b> your Discord account and Discord roles<span class="web-only">, and any paid plan on Winible. Cancel a plan on Winible</span>.</p>
 <p>Can't sign in? Email <a href="mailto:smarvel1963@gmail.com?subject=Delete%20my%20CMMG%20data">smarvel1963@gmail.com</a> from any address with your Discord username, and we'll delete your data within 7 days.</p>
 <p><a href="/privacy/">Privacy policy</a></p>
-</main></body></html>
+</main>
+<script>/* Google Play app (12/22, payments rule): inside the Play app (?src=play, kept for the session by js/shell.js) the payment-site sentences are hidden and the back link goes to the app, not the front page with the plans */
+try { if (sessionStorage.getItem("cmmg.store") === "play") { document.querySelectorAll(".web-only").forEach(e => e.remove()); document.querySelectorAll('a[href="/"]').forEach(a => a.setAttribute("href", "/app/")); } } catch (e) {}</script>
+</body></html>

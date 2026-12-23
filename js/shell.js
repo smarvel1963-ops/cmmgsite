@@ -25,6 +25,10 @@ const SHELL = (() => {
     STORE = sessionStorage.getItem("cmmg.store") === "play";
   } catch (e) { STORE = /[?&]src=(play|twa)\b/.test(location.search); }
   if (STORE) document.documentElement.classList.add("store-play");
+  // 12/22 Play review: the site's front page (/) lists the paid plans with prices and buy links, so in the Play app the logo goes to the
+  // app's own first page; and "Send an app to someone" (js/appsend.js) is told it is inside a Play app (data-store) on every page, not
+  // only the first one (it read only ?src=play / the Hubs' flag, so from the 2nd page on it shared Whop links)
+  const HOME = STORE ? "/app/" : "/", SENDSTORE = STORE ? ' data-store="1"' : "";
   const E = CMMG.esc;
   function plan(s) {
     if (!s) return { key: "out", name: "SIGNED OUT", paid: false };
@@ -43,11 +47,12 @@ const SHELL = (() => {
   function membershipBox(el) {
     if (!el) return;
     const s = CMMG.session(), p = plan(s);
-    if (!s) { el.innerHTML = `<h3>MEMBERSHIP</h3><p style="color:var(--dim);font-size:13px;margin:0 0 10px">Sign in with the Discord account you use in the CMMG server. Your access matches your Discord membership, so you never buy twice.</p><button class="btn disc" data-signin>Continue with Discord</button>`; return; }
+    // STORE (Google Play payments rule, 12/22): no buy / price words and no plan link in the Play app
+    if (!s) { el.innerHTML = `<h3>MEMBERSHIP</h3><p style="color:var(--dim);font-size:13px;margin:0 0 10px">Sign in with the Discord account you use in the CMMG server. Your access matches your Discord membership${STORE ? "." : ", so you never buy twice."}</p><button class="btn disc" data-signin>Continue with Discord</button>`; return; }
     el.innerHTML = `<h3>MEMBERSHIP</h3>
       <div class="row"><span>Discord</span><span>✅ Connected${s.me.inServer ? "" : " (not in the CMMG server yet)"}</span></div>
       <div class="row"><span>Plan</span><span>${p.name}</span></div>
-      ${p.paid ? "" : `<a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block;margin-top:10px" href="${UPGRADE}">See plans · VIP $30 · Elite $45</a>`}
+      ${p.paid || STORE ? "" : `<a class="btn" style="background:var(--gold);color:#241a00;text-decoration:none;display:inline-block;margin-top:10px" href="${UPGRADE}">See plans · VIP $30 · Elite $45</a>`}
       <p style="margin:10px 0 0"><a href="/app/account/" style="color:var(--ice);font-size:13px">Manage membership →</a></p>`;
   }
   function splash() {
@@ -426,7 +431,7 @@ const SHELL = (() => {
     const curSport = new URLSearchParams(location.search).get("l");
     document.body.insertAdjacentHTML("afterbegin", `<header class="top">
       <button class="drawbtn" data-drawer="left" aria-label="Menu"><span class="hb"><i></i><i></i><i></i></span></button>
-      <a class="logo wm" href="/"><img src="/img/lion_64.png" alt="" width="40" height="40"><span><b>CMMG</b><i>SPORTS EDGE</i></span></a>
+      <a class="logo wm" href="${HOME}"><img src="/img/lion_64.png" alt="" width="40" height="40"><span><b>CMMG</b><i>SPORTS EDGE</i></span></a>
       <nav class="topnav" aria-label="CMMG">${NAV.map(([k, i2, l, h]) => `<a class="${k === active ? "on" : ""}" href="${h}">${ic(i2)}<span>${l}</span></a>`).join("")}</nav>
       <form class="tsearch" action="/app/schedule/"><input name="q" placeholder="Search teams, games…" aria-label="Search"><button aria-label="Search">${ic("target")}</button></form>
       <div class="grow"></div>${STORE ? "" : `<a class="crown" href="/app/account/" title="Membership">${typeof ICON.color === "function" ? ICON.color("crown") : ic("star")}</a>`}
@@ -464,12 +469,12 @@ const SHELL = (() => {
       <div class="moresheet" id="moreSheet" hidden><div class="ms-bg" data-more></div><div class="ms-panel"><div class="ms-grab"></div>` +
       MENU.flatMap(([, items]) => items).filter(([k]) => !TABS.some(([t]) => t === k)).map(([k, i, label, href]) =>
         `<a class="${k === active ? "on" : ""}" href="${href}">${ic(i)}${E(label)}</a>`).join("") +
-      `<div class="ms-send" data-appsend="cmmg"></div><div class="ms-foot"><a href="/">${ic("home")}cmmgsports.com</a>${CMMG.session() ? `<button data-signout>${ic("shield")}Sign out</button>` : `<button data-signin>${ic("shield")}Sign in with Discord</button>`}</div></div></div>`);
+      `<div class="ms-send" data-appsend="cmmg"${SENDSTORE}></div><div class="ms-foot">${STORE ? "" : `<a href="/">${ic("home")}cmmgsports.com</a>`}${CMMG.session() ? `<button data-signout>${ic("shield")}Sign out</button>` : `<button data-signin>${ic("shield")}Sign in with Discord</button>`}</div></div></div>`);
     document.addEventListener("click", e => {
       if (!e.target.closest("[data-more]")) return;
       const sh = document.getElementById("moreSheet"); sh.hidden = !sh.hidden;
     });
-    document.body.insertAdjacentHTML("beforeend", `<div class="footsend" data-appsend="cmmg"></div><p class="rg">Information and entertainment only - no wagering in this app. Picks are opinions. No guarantee, and past results don't promise future ones. We don't take bets or hold funds.
+    document.body.insertAdjacentHTML("beforeend", `<div class="footsend" data-appsend="cmmg"${SENDSTORE}></div><p class="rg">Information and entertainment only - no wagering in this app. Picks are opinions. No guarantee, and past results don't promise future ones. We don't take bets or hold funds.
       21+ (18+ where allowed). Bet only where it's legal for you. Gambling problem? Call or text <b>1-800-GAMBLER</b>. CMMG Sports Edge is not affiliated with or endorsed by any league, team or sportsbook; team names are used for identification only. <a href="/privacy/">Privacy</a> · <a href="/delete-account/">Delete account</a></p>`);
     tiles(); let tq = 0; new MutationObserver(() => { if (!tq) tq = requestAnimationFrame(() => { tq = 0; tiles(); }); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
     cine(); new MutationObserver(() => { if (document.querySelector("main .thero:not(.cine)")) cine(); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });

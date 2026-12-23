@@ -39,9 +39,10 @@
   ].concat([["NFL", "pro football"], ["NCAAF", "college football"], ["NBA", "pro basketball"], ["NCAAB", "college basketball"], ["NHL", "hockey"], ["MLB", "baseball"], ["WNBA", "womens basketball"], ["MLS", "soccer"]]
     .map(([k, y]) => ["sport" + k, sp(k), k, y + ", " + k.toLowerCase() + " picks, " + k.toLowerCase() + " page", "/app/sport/?l=" + k]));
   function pages() {
-    const L = PAGES().map(([id, svg, t, y, href]) => ({ id, svg, t, y, run: go(href) }));
+    const store = typeof SHELL !== "undefined" && SHELL.STORE;   // 12/22 Play (Scott: "Yes, hide them in Play"): no DK / PrizePicks boards in the Play app
+    const L = PAGES().filter(([id]) => !(store && (id === "dk" || id === "pp"))).map(([id, svg, t, y, href]) => ({ id, svg, t, y, run: go(href) }));
     let see = null; try { see = sessionStorage.getItem("cmmg.kalshi.see"); } catch (e) { /* private mode */ }
-    if (see === "1" && CMMG.session()) L.push({ id: "kalshi", svg: ic("chart"), t: "Kalshi Paper Run", y: "kalshi, polymarket, paper", run: go("/app/kalshi/") }, { id: "numbers", svg: ic("chart"), t: "Better Numbers", y: "better line, fair line", run: go("/app/numbers/") });
+    if (see === "1" && CMMG.session() && !(typeof SHELL !== "undefined" && SHELL.STORE)) L.push({ id: "kalshi", svg: ic("chart"), t: "Kalshi Paper Run", y: "kalshi, polymarket, paper", run: go("/app/kalshi/") }, { id: "numbers", svg: ic("chart"), t: "Better Numbers", y: "better line, fair line", run: go("/app/numbers/") });
     if (CMMG.session()) L.push({ id: "out", svg: ic("shield"), t: "Sign out", y: "log out, logout", w: -10, run: () => { CMMG.signOut(); location.reload(); } });
     else L.push({ id: "in", svg: ic("shield"), t: "Sign in with Discord", y: "log in, login, sign in, member", run: () => CMMG.signIn() });
     L.push({ id: "feed", svg: ic("chat"), t: "Live feed", y: "live panel, todays card in order", run: () => { const b = document.querySelector('[data-drawer="right"]'); if (b) b.click(); } });

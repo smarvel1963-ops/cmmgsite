@@ -11,9 +11,15 @@ const CMMG = (() => {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); };
+  // 12/22 Play (Scott: "Yes, hide them in Play"): in the Google Play app no sportsbook name is shown, so every "book" field the relay sends
+  // is emptied here and no page can draw one. A member's OWN book on a tracked pick ("myBook") is kept (an edit must not wipe it)
+  // and the pages hide it in store mode. The website is unchanged.
+  const playApp = () => { try { return sessionStorage.getItem("cmmg.store") === "play" || /[?&]src=(play|twa)\b/.test(location.search); } catch (e) { return /[?&]src=(play|twa)\b/.test(location.search); } };
+  const noBooks = v => { if (Array.isArray(v)) v.forEach(noBooks); else if (v && typeof v === "object") Object.keys(v).forEach(k => { if (k === "book") v[k] = ""; else noBooks(v[k]); }); return v; };
   async function relay(body) {
     const r = await fetch(RELAY, { method: "POST", body: JSON.stringify(body) });   // text/plain: no CORS preflight
-    return r.json();
+    const j = await r.json();
+    return playApp() ? noBooks(j) : j;
   }
   async function signIn() {
     const verifier = rand(48), state = rand(24);

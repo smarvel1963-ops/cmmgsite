@@ -95,7 +95,7 @@ function draw() {
     html += `<div class="g2"><div><div class="box"><h3>SEASON TREND (LAST 10)</h3>${trend(rows, labels)}</div>
       <div class="box"><h3>RECENT GAMES</h3>${rows.length ? gameTable(rows.slice(0, 5), labels) : `<p class="game">No games played yet.</p>`}</div></div>
       <div><div class="box"><h3>NEXT GAME</h3>${ng?.events?.[0] ? nextGame(ng.events[0]) : `<p class="game">No game scheduled.</p>`}</div>
-      <div class="box"><h3>CMMG PROP PICKS</h3>${props.length ? props.map(p => `<div class="row"><span>${TIER_ICON[p.tier] || ""} <b>${E(p.bet)}</b><div class="game">${E(p.game)} · ${E(p.book || "")}</div></span><span>${p.result ? `<span class="rb ${E(p.result)}">${E(p.result[0])}</span>` : E(p.odds > 0 ? "+" + p.odds : p.odds)}</span></div>`).join("")
+      <div class="box"><h3>CMMG PROP PICKS</h3>${props.length ? props.map(p => `<div class="row"><span>${TIER_ICON[p.tier] || ""} <b>${E(p.bet)}</b><div class="game">${E(p.game)}${SHELL.STORE ? "" : " · " + E(p.book || "")}</div></span><span>${p.result ? `<span class="rb ${E(p.result)}">${E(p.result[0])}</span>` : E(p.odds > 0 ? "+" + p.odds : p.odds)}</span></div>`).join("")
         : `<p class="game">No CMMG prop pick on ${E(A.displayName)} today.</p>`}</div></div></div>`;
   } else if (TAB === "log") {
     html += `<div class="box"><h3>GAME LOG</h3>${rows.length ? gameTable(rows, labels) : `<p class="game">No games played yet.</p>`}</div>`;

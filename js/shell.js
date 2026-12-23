@@ -25,6 +25,9 @@ const SHELL = (() => {
     STORE = sessionStorage.getItem("cmmg.store") === "play";
   } catch (e) { STORE = /[?&]src=(play|twa)\b/.test(location.search); }
   if (STORE) document.documentElement.classList.add("store-play");
+  // 12/22 Play (Scott: "Yes, hide them in Play"): "More Boards" opens on PrizePicks on the web; in the Play app (no DK / PrizePicks boards) it opens on Prime 4+
+  const MOREB = STORE ? "/app/board/?b=prime4" : "/app/board/?b=prizepicks";
+  if (STORE) MENU.forEach(([, items]) => items.forEach(x => { if (x[3] === "/app/board/?b=prizepicks") x[3] = MOREB; }));
   // 12/22 Play review: the site's front page (/) lists the paid plans with prices and buy links, so in the Play app the logo goes to the
   // app's own first page; and "Send an app to someone" (js/appsend.js) is told it is inside a Play app (data-store) on every page, not
   // only the first one (it read only ?src=play / the Hubs' flag, so from the 2nd page on it shared Whop links)
@@ -367,7 +370,7 @@ const SHELL = (() => {
   // anyone signed in; an older relay says "denied" to everyone but the owner. The data stays behind the relay either way.
   // (The key was cmmg.kalshi.owner under v1.20 - renamed so a member's cached "0" from then never hides the chip.)
   function ownerKalshi(active) {
-    const s = CMMG.session(); if (!s) return;
+    const s = CMMG.session(); if (!s || STORE) return;       // 12/22 Play (Scott: "Yes, hide them in Play"): no Kalshi / Better Numbers links in the Play app
     // + BETTER NUMBERS (relay v1.22, same access as "kalshi"; Scott 11/11 "should show on the web app liek all other info")
     const show = () => {
       const on = active === "kalshi" ? "on" : "", ic = typeof ICON !== "undefined" ? ICON.ui("chart") : "";
@@ -389,6 +392,8 @@ const SHELL = (() => {
   }
 
   function mount(active) {
+    // 12/22 Play (Scott: "Yes, hide them in Play"): the Kalshi Paper Run and Better Numbers pages are not in the Play app; a saved link opens Pro Track
+    if (STORE && (active === "kalshi" || active === "numbers")) { location.replace("/app/"); return; }
     if (welcomeGate()) return;
     tipsInit(active);
     bigdayInit(active);
@@ -426,6 +431,7 @@ const SHELL = (() => {
       // CMMG pick pages (Scott 10/17 "midnite madness prime 4+ parlay free edge ice top 5" + "KBO and NPB")
       ["mm", "TENNIS", "MIDNIGHT MADNESS"], ["prime4", "PRIME4", "PRIME 4+"], ["parlay", "PARLAY", "PARLAY"], ["freepick", "FREE", "FREE"],
       ["edge", "EDGE", "EDGE"], ["ice", "ICE", "ICE"], ["kbo", "KBO", "KBO"], ["npb", "NPB", "NPB"]];
+    if (STORE) BOARDCHIPS.splice(0, BOARDCHIPS.length, ...BOARDCHIPS.filter(([k]) => k !== "dk" && k !== "prizepicks"));   // 12/22 Play (Scott: "Yes, hide them in Play"): no DK / PrizePicks boards
     const BOARDHREF = { tennis: "/app/tennis/", ufc: "/app/ufc/", golf: "/app/golf/", lives: "/app/lives/", horses: "/app/horses/", f1: "/app/f1/", nascar: "/app/nascar/" };   // boards that grew their own page (Scott 10/12 "build web horses page")
     const curBoard = active === "board" ? (new URLSearchParams(location.search).get("b") || "lives") : "";
     const curSport = new URLSearchParams(location.search).get("l");
@@ -454,7 +460,7 @@ const SHELL = (() => {
       flat.map(([k, ic, label, href]) => `<a class="${k === active ? "on" : ""}" href="${href}">${typeof ICON !== "undefined" ? ICON.ui(ic) : ""}${E(label)}</a>`).join("") + `</nav>`);
     if (active === "board" && new URLSearchParams(location.search).get("b") === "top5") {     // Top 5 has its own menu line now
       document.querySelectorAll('.rail a[href="/app/board/?b=top5"], .mnav a[href="/app/board/?b=top5"]').forEach(a => a.classList.add("on"));
-      document.querySelectorAll('.rail a[href="/app/board/?b=prizepicks"], .mnav a[href="/app/board/?b=prizepicks"]').forEach(a => a.classList.remove("on"));
+      document.querySelectorAll(`.rail a[href="${MOREB}"], .mnav a[href="${MOREB}"]`).forEach(a => a.classList.remove("on"));
     }
     const on = document.querySelector(".mnav a.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
     ownerKalshi(active);

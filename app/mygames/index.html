@@ -113,7 +113,7 @@ async function load() {
       : g && g.state === "post" && !res ? `<div class="st3"><span class="last">Final score · waiting for the grade</span></div>` : "";
     const chip = now && !res ? ` <span class="wl ${now}">${WL_TXT[now]}</span>` : "";
     return card(g, `<div class="sel">${r.tier ? `<span class="tag ${E(r.tier)}" style="font-size:11px">${TIER_ICON[r.tier] || ""} ${E(r.tier)}</span>` : ""}
-        ${r.page ? `<span class="pill2 pre" style="margin-right:4px">${E(r.page)}</span>` : ""}<b>${E(r.bet || "Members-only pick")}</b>${chip}<div class="game">${ALL ? "Odds" : "My odds"} ${odds(r.myOdds)} · ${r.units == null ? "—" : E(r.units)}u${r.myBook ? " · " + E(r.myBook) : ""}</div>
+        ${r.page ? `<span class="pill2 pre" style="margin-right:4px">${E(r.page)}</span>` : ""}<b>${E(r.bet || "Members-only pick")}</b>${chip}<div class="game">${ALL ? "Odds" : "My odds"} ${odds(r.myOdds)} · ${r.units == null ? "—" : E(r.units)}u${r.myBook && !SHELL.STORE ? " · " + E(r.myBook) : ""}</div>
         ${res ? `<div style="margin-top:6px"><span class="rb ${E(res)}">${E(res)}</span> <b class="${r.units_pl > 0 ? "pos" : r.units_pl < 0 ? "neg" : ""}" style="font-family:Saira;display:inline">${r.units_pl > 0 ? "+" : ""}${r.units_pl ?? ""}u</b></div>` : ""}
         <div class="flow">${[1, 2, 3, 4].map(k => `<i class="${k < n ? (k === 3 && res === "LOSS" ? "bad" : "done") : k === n ? (n === 4 ? (res === "LOSS" ? "bad" : "done") : "on") : ""}"></i>`).join("")}</div>
         <div class="flowl"><span>Upcoming</span><span>Live</span><span>Final</span><span>Graded</span></div></div>`,

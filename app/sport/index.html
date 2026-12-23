@@ -174,7 +174,7 @@ function topPicks() {
     : `<div class="card sp-${FAM} ${RES[p.result] ? "graded r-" + p.result : ""}"><div class="when"><b>${RES[p.result] ? '<span class="final">FINAL</span> ' : ""}${ctT(p.time)}</b><span>${p.market ? E(p.market) : ICON.sport(L) + " " + E(SPN)}</span>${p.tv ? `<div class="tv">${ICON.ui("tv")} ${E(p.tv)}</div>` : ""}</div>
         <div><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span> ${p.need === "free" ? '<span class="pill">FREE PICK</span>' : ""}
           <div class="pick" style="margin-top:6px">${E(p.bet)}</div><div class="game">${E(p.game)}</div></div>
-        <div class="right"><div class="odds">${oddsT(p.odds)}</div><div class="book">${E(p.book || "")}${p.units ? " · " + E(p.units) + "u" : ""}</div>
+        <div class="right"><div class="odds">${oddsT(p.odds)}</div><div class="book">${E(p.book || "")}${p.units ? (SHELL.STORE ? "" : " · ") + E(p.units) + "u" : ""}</div>
           ${RES[p.result] ? `<div class="grade g-${E(p.result)}"><span class="hex">${RES[p.result][0]}</span><b>${RES[p.result][1]}</b></div>` : SHELL.took(p)}</div></div>`;
   $("cmmgPicks").innerHTML = banner + (mine.length ? `<div class="cards">${mine.map(card).join("")}</div>`
     : `<div class="nopk">No CMMG ${E(SPN)} picks posted ${STALE ? "yet today" : "today"}. <a href="/app/" style="color:var(--ice)">See every sport on Pro Track →</a></div>`);

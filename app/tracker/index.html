@@ -302,7 +302,7 @@ function draw() {
     el.innerHTML = `<div class="box"><div class="hf">${opt("sport", HF.sport, [...new Set(ROWS.map(r => r.sport).filter(Boolean))].sort(), "All sports")}${opt("tier", HF.tier, TIERS, "All tiers")}${opt("type", HF.type, ["Moneyline", "Spread", "Total", "Player Prop", "Other"], "All bet types")}</div>
       ${hr.length ? `<div style="overflow-x:auto"><table class="rt"><tr><th>DATE</th><th>SPORT</th><th>PICK</th><th>TIER</th><th>RESULT</th><th>UNITS</th><th></th></tr>` + hr.map(r => `<tr>
         <td style="white-space:nowrap">${E(nice(rowDay(r)))}</td><td>${ICON.sport(r.sport)}</td>
-        <td><b>${E(r.bet || "Members-only pick")}</b>${r.auto ? ' <span class="pill" title="Counted automatically (I play every CMMG pick)">AUTO</span>' : ""}<div class="game">${odds(r.myOdds)} · ${E(r.units)}u${r.myBook ? " · " + E(r.myBook) : ""}${r.note ? " · " + E(r.note) : ""}</div></td>
+        <td><b>${E(r.bet || "Members-only pick")}</b>${r.auto ? ' <span class="pill" title="Counted automatically (I play every CMMG pick)">AUTO</span>' : ""}<div class="game">${odds(r.myOdds)} · ${E(r.units)}u${r.myBook && !SHELL.STORE ? " · " + E(r.myBook) : ""}${r.note ? " · " + E(r.note) : ""}</div></td>
         <td>${r.tier ? `<span class="tag ${E(r.tier)}" style="font-size:10px;padding:2px 6px">${ICON.tier(r.tier)} ${E(r.tier)}</span>` : ""}</td>
         <td><span class="res ${E(r.result)}">${E(r.result)}</span></td>
         <td class="${r.units_pl > 0 ? "pos" : r.units_pl < 0 ? "neg" : ""}">${r.units_pl == null ? "" : sgn(r.units_pl)}</td>

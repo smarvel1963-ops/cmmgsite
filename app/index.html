@@ -144,9 +144,9 @@ function draw() {
   if (!list.length) { el.innerHTML = `<div class="empty">${PICKS.length ? "No picks match these filters." : "No picks published yet today — check back soon."}</div>`; return; }
   const signedIn = !!CMMG.session();
   if (VIEW === "advanced") {
-    el.innerHTML = `<table><tr><th>TIME (CT)</th><th>SPORT</th><th>MATCHUP</th><th>PICK</th><th>ODDS</th><th>BOOK</th><th>TAG</th><th></th></tr>` + list.map(p => p.locked
-      ? `<tr><td>${ct(p.time)}</td><td>${sp(p.sport)}</td><td colspan="4" class="lockmsg">${ICON.ui("lock")} Premium pick — ${SHELL.STORE ? "members only" : `<a href="${UPGRADE}">unlock on Discord</a>`}</td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td><td></td></tr>`
-      : `<tr><td>${ct(p.time)}${p.tv ? `<div class="game">${ICON.ui("tv")} ${E(p.tv)}</div>` : ""}</td><td>${sp(p.sport)}</td><td>${matchup(p) || ""} <span class="game">${E(p.game)}</span></td><td><b>${E(p.bet)}</b></td><td>${odds(p.odds)}</td><td>${E(p.book)}</td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td>
+    el.innerHTML = `<table><tr><th>TIME (CT)</th><th>SPORT</th><th>MATCHUP</th><th>PICK</th><th>ODDS</th>${SHELL.STORE ? "" : "<th>BOOK</th>"}<th>TAG</th><th></th></tr>` + list.map(p => p.locked
+      ? `<tr><td>${ct(p.time)}</td><td>${sp(p.sport)}</td><td colspan="${SHELL.STORE ? 3 : 4}" class="lockmsg">${ICON.ui("lock")} Premium pick — ${SHELL.STORE ? "members only" : `<a href="${UPGRADE}">unlock on Discord</a>`}</td><td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td><td></td></tr>`
+      : `<tr><td>${ct(p.time)}${p.tv ? `<div class="game">${ICON.ui("tv")} ${E(p.tv)}</div>` : ""}</td><td>${sp(p.sport)}</td><td>${matchup(p) || ""} <span class="game">${E(p.game)}</span></td><td><b>${E(p.bet)}</b></td><td>${odds(p.odds)}</td>${SHELL.STORE ? "" : `<td>${E(p.book)}</td>`}<td><span class="tag ${E(p.tier)}">${TIER_ICON[p.tier] || ""} ${E(p.tier)}</span></td>
          <td><button class="btn go" data-took="${E(p.id)}">I Took This</button></td></tr>`).join("") + `</table>`;
     return;
   }
@@ -160,8 +160,8 @@ function draw() {
           <div class="pick" style="margin-top:6px">${E(p.bet)}</div><div class="game">${matchup(p)} ${E(p.game)}</div>
           ${p.note ? `<div class="why">${E(p.note)}</div>` : ""}
           ${p.confidence ? `<div style="font-size:12px;color:var(--dim);margin-top:6px">${E(p.confidence)}% confidence<div class="conf"><i style="width:${Math.max(0, Math.min(100, Number(p.confidence)))}%"></i></div></div>` : ""}</div>
-        <div class="right"><div class="odds">${odds(p.odds)}</div><div class="book">${E(p.book || "")}${p.units ? " · " + E(p.units) + "u" : ""}</div>
-          ${RES[p.result] ? gradeBadge(p.result) : `<button class="btn go" style="margin-top:8px" data-took="${E(p.id)}">✓ I Took This Pick</button><br><button class="addp ${SLIP.includes(p.id) ? "in" : ""}" data-slip="${E(p.id)}">${SLIP.includes(p.id) ? "✓ In parlay" : "+ Parlay"}</button>`}</div></div>`;
+        <div class="right"><div class="odds">${odds(p.odds)}</div><div class="book">${E(p.book || "")}${p.units ? (SHELL.STORE ? "" : " · ") + E(p.units) + "u" : ""}</div>
+          ${RES[p.result] ? gradeBadge(p.result) : `<button class="btn go" style="margin-top:8px" data-took="${E(p.id)}">✓ I Took This Pick</button>${SHELL.STORE ? "" : `<br><button class="addp ${SLIP.includes(p.id) ? "in" : ""}" data-slip="${E(p.id)}">${SLIP.includes(p.id) ? "✓ In parlay" : "+ Parlay"}</button>`}`}</div></div>`;
   // one section per sport; sections ordered by their best tier, then their earliest game (list is already ICE>EDGE>FIRE, time)
   const groups = [];
   list.forEach(p => { let g = groups.find(x => x.sport === p.sport); if (!g) groups.push(g = { sport: p.sport, picks: [] }); g.picks.push(p); });

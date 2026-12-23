@@ -136,17 +136,17 @@ const kindPill = p => p.kind === "lock" ? ' <span class="pill pro">LOCK</span>' 
 // a lock is on the board for its own night only, so My Tracker could never grade it
 const tookBtn = p => p.no_record ? "" : SHELL.took(p);
 // Rule #8: odds, book, stake and confidence on every play. A dash = the system did not record it, never a guess.
-function facts(p) { return `${odds(p.odds) || "—"} · ${E(p.book || "book —")}${p.units ? ` · ${E(p.units)}u` : ""} · conf ${p.confidence ? E(p.confidence) : "—"}`; }
+function facts(p) { return `${odds(p.odds) || "—"}${SHELL.STORE ? "" : " · " + E(p.book || "book —")}${p.units ? ` · ${E(p.units)}u` : ""} · conf ${p.confidence ? E(p.confidence) : "—"}`; }
 function row(p) {
   if (p.locked && p.signin) return `<div class="prow"><div class="t"><b>${ct(p.time)}</b><span>${E(p.sport)}</span></div><div><div class="pk">${ICON.ui("lock")} Live play</div><div class="gm">Free with a Discord sign-in.</div></div>
     <div class="r"><button class="btn disc" data-signin>Continue with Discord</button></div></div>`;
-  if (p.locked) return `<div class="prow"><div class="t"><b>${ct(p.time)}</b><span>${E(p.sport)}</span></div><div><div class="pk">${ICON.ui("lock")} Members-only live play</div><div class="gm">Live plays come with an ELITE CMMG Discord membership.</div></div>
+  if (p.locked) return `<div class="prow"><div class="t"><b>${ct(p.time)}</b><span>${E(p.sport)}</span></div><div><div class="pk">${ICON.ui("lock")} Members-only live play</div><div class="gm">${SHELL.STORE ? "Live plays are for CMMG members." : "Live plays come with an ELITE CMMG Discord membership."}</div></div>
     <div class="r">${SHELL.STORE ? "" : `<a class="btn pro" style="text-decoration:none" href="${SHELL.UPGRADE}">Unlock</a>`}</div></div>`;
   const ev = eventFor(p), live = !p.result && ev && ev.status.type.state === "in";
   return `<div class="prow"><div class="t"><b>${ct(p.time)}</b><span>${live ? '<span class="livepill">LIVE</span> ' : ""}CT · ${E(dayOf(p.time))}</span></div>
     <div><div class="pk">${E(p.bet)} ${p.tier ? `<span class="tag ${E(p.tier)}" style="font-size:11px">${ICON.tier(p.tier)} ${E(p.tier)}</span>` : ""}${kindPill(p)}</div>
       <div class="gm">${E(p.sport)} · ${E(p.game)}${p.detail ? " · " + E(p.detail) : ""}</div></div>
-    <div class="r"><div class="odds">${odds(p.odds)}</div><div class="bk">${E(p.book || "book —")}${p.units ? " · " + E(p.units) + "u" : ""} · conf ${p.confidence ? E(p.confidence) : "—"}</div>${p.result ? `<span class="rb ${E(p.result)}">${E(p.result)}</span>` : tookBtn(p)}</div></div>`;
+    <div class="r"><div class="odds">${odds(p.odds)}</div><div class="bk">${SHELL.STORE ? (p.units ? E(p.units) + "u · " : "") : E(p.book || "book —") + (p.units ? " · " + E(p.units) + "u" : "") + " · "}conf ${p.confidence ? E(p.confidence) : "—"}</div>${p.result ? `<span class="rb ${E(p.result)}">${E(p.result)}</span>` : tookBtn(p)}</div></div>`;
 }
 function gtabs() {
   const n = g => PICKS.filter(p => GROUPS[g].includes(p.sport)).length, tab = (g, label, h) => `<a class="${GROUP === g ? "on" : ""}" href="${h}">${label}${n(g) ? `<small>${n(g)}</small>` : ""}</a>`;

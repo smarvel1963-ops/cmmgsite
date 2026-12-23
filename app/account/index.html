@@ -80,7 +80,7 @@ function draw() {
   if (TAB === "member") {
     h = `<div class="g3"><div class="box"><h3>MEMBERSHIP STATUS</h3>
         <div class="mst">${ICON.ui("star")}<div><b>CMMG ${E(s ? p.name.replace(" MEMBER", "") : "FREE")}</b>${s ? `<span class="act">ACTIVE</span>` : ""}<div class="game">${s ? "From your Discord roles · checked at sign-in" : "Sign in to see your plan"}</div></div></div>
-        <ul class="check">${FEATURES.map(([l, w]) => `<li><span>${E(l)}</span><span>${w.indexOf(key) >= 0 ? "✅" : "🔒"}</span></li>`).join("")}</ul></div>
+        <ul class="check">${FEATURES.filter(([l]) => !(SHELL.STORE && /PrizePicks|DraftKings/.test(l))).map(([l, w]) => `<li><span>${E(l)}</span><span>${w.indexOf(key) >= 0 ? "✅" : "🔒"}</span></li>`).join("")}</ul></div>
       <div class="box"><h3>DISCORD CONNECTION</h3>${s ? `<div style="display:flex;gap:12px;align-items:center">${s.me.avatar ? `<img src="${E(s.me.avatar)}" alt="" style="width:52px;height:52px;border-radius:50%">` : ""}
           <div><b style="font-size:17px">${E(s.me.name)}</b><div class="game" style="color:#86efac">● Connected${s.me.inServer ? " · in the CMMG server" : " · not in the CMMG server yet"}</div>
           <div class="game">Good until ${new Date(s.me.until).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} CT</div></div></div>

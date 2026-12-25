@@ -2,7 +2,10 @@
  * (the live copy is a Google Apps Script web app in Scott's Google account, project "CMMG relay" -
  *  this file is the source of record; the repo is public, so NO secrets ever go in this file)
  *
- * CMMG SPORTS EDGE RELAY v1.23 - see the v1.23 line below. (v1.9.1: OWNER_IDS checked on every request, so an old session needs no re-sign-in. v1.9, Scott 10/17 "i am owner why am i locked out of live totals": the server owner holds no
+ * CMMG SPORTS EDGE RELAY v1.24 - see the v1.24 line below. v1.24 (Scott 12/25, a Winible Elite member's app showed
+ *   "CMMG FREE"): Winible gives its OWN roles ("Elite Members Winible", "VIP Members Winible"); ROLE_MAP now maps them
+ *   like the Whop ones. "Verified Members Winible" stays free, like "Verified Members". Needs a redeploy + a fresh sign-in.
+ * (v1.23 - see the v1.23 line below.) (v1.9.1: OWNER_IDS checked on every request, so an old session needs no re-sign-in. v1.9, Scott 10/17 "i am owner why am i locked out of live totals": the server owner holds no
  *   member role, so his session had no access. Discord user ids listed in Script Property OWNER_IDS get every access
  *   level at sign-in, whatever their roles. No OWNER_IDS = exactly as v1.8. Needs a redeploy + a fresh sign-in.
  *   v1.19 (Scott 11/08 "Free with sign-in"): a pick the feed marks signed_in opens to anyone signed in with Discord. Needs a redeploy.
@@ -87,6 +90,8 @@ const ROLE_MAP_DEFAULT = {
   "1497509875780161537": ["pro"],            // 1 Day Members
   "1496705632655511594": ["pro"],            // Server Boosters
   "1554688062812856461": ["top5"],           // Top 5 Pass
+  "1508526383587000501": ["pro", "elite"],   // Elite Members Winible (v1.24 - Winible's own Elite role)
+  "1508527007288393789": ["pro"],            // VIP Members Winible   (v1.24 - Winible's own VIP role)
 };
 const CHUNK = 8000;                   // Script Property values max ~9 KB - big JSON is split
 const TRACK_MAX = 300;                // a member's tracked picks kept (v1.8: 500 -> 300, Script Properties are ~500 KB in all)

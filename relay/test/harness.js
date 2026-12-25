@@ -51,6 +51,15 @@ DISCORD.roles = ["1497727207630442586"]; DISCORD.user = { id: "444", username: "
 L = post({ task: "login", code: "abcdefghijk", verifier: V, redirect: RED });
 check("Elite role: access = pro + elite", L.ok && L.me.access.slice().sort().join() === "elite,pro", L.me);
 const eliteS = L.session;
+DISCORD.roles = ["1508526383587000501", "1508527396444176384"]; DISCORD.user = { id: "445", username: "winelite" };
+L = post({ task: "login", code: "abcdefghijk", verifier: V, redirect: RED });
+check("Winible Elite role: access = pro + elite", L.ok && L.me.access.slice().sort().join() === "elite,pro", L.me);
+DISCORD.roles = ["1508527007288393789"]; DISCORD.user = { id: "446", username: "winvip" };
+L = post({ task: "login", code: "abcdefghijk", verifier: V, redirect: RED });
+check("Winible VIP role: access = pro", L.ok && L.me.access.join() === "pro", L.me);
+DISCORD.roles = ["1508527396444176384"]; DISCORD.user = { id: "447", username: "winfree" };
+L = post({ task: "login", code: "abcdefghijk", verifier: V, redirect: RED });
+check("Winible Verified only: still FREE", L.ok && L.me.access.join() === "free", L.me);
 
 // feed
 check("feed: wrong write key refused", post({ task: "put", key: "nope", part: "today", data: {} }).error === "not allowed");

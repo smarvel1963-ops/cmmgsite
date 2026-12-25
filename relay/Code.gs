@@ -185,6 +185,12 @@ function entitlements(P, roles) {
   roles.forEach(function (r) { (map[String(r)] || []).forEach(function (x) { set[x] = true; }); });
   return Object.keys(set).sort();
 }
+// v1.24: run from the editor (Run -> roleMapCheck) to see whether Script Property ROLE_MAP overrides ROLE_MAP_DEFAULT.
+// Logs only role ids + entitlements, never a secret. Not reachable from doPost.
+function roleMapCheck() {
+  const raw = PropertiesService.getScriptProperties().getProperty("ROLE_MAP");
+  Logger.log(raw === null ? "ROLE_MAP property: NOT SET - ROLE_MAP_DEFAULT is used" : "ROLE_MAP property IS SET - it overrides the default: " + raw);
+}
 const publicMe = s => ({ name: s.name, avatar: s.av, inServer: s.inServer, access: s.ent.length ? s.ent : ["free"], until: new Date(s.exp).toISOString() });
 
 // A session = base64(payload) + "." + HMAC - the relay keeps no session list, it just checks its own signature.

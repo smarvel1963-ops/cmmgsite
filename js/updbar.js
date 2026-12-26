@@ -11,8 +11,8 @@
 (function () {
   "use strict";
   if (window.CMMGUPD) return;
-  const VERSION = "90", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
-  const NEWS = "New: five more of our apps are on the list of all our apps to send (under More): Legacy, Tool, Savings, Emergency and Repair Hub.";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
+  const VERSION = "91", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
+  const NEWS = "New: a light screen. Settings > Display & Theme > Screen: Dark, Light, or Match my phone.";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
   let next = "", busy = false, weak = false, asked = 0;
 
   document.head.insertAdjacentHTML("beforeend", `<style id="updCss">

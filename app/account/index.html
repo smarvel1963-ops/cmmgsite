@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SAVE AS: index.html · LOCATION: C:/MarvelApps/cmmgsite/app/account/index.html
-     Settings & Membership (Scott's design list #9, 10/11 mockup): tabs Membership / Sports & Alerts / Display & Theme /
+     Settings & Membership (Scott's design list #9, 10/11 mockup): tabs Membership / Sports & Alerts / Display & Theme (SCREEN dark / light / match my phone, js/screen.js, 12/26) /
      App / Privacy. Discord is the master access authority: the plan shown comes from the member's Discord roles (relay);
      plans are the REAL Winible plans (Free / VIP $30 / Elite $45); billing happens on Winible (link, never card details
      here); no password (Discord sign-in). Sports + alert switches are the same settings the Alerts page uses
@@ -38,7 +38,9 @@
 .th { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px; }
 .th button { height:74px; border-radius:12px; border:2px solid var(--line); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; }
 .th button.on { border-color:#3b82f6; box-shadow:0 0 14px rgba(59,130,246,.5); }
-</style></head>
+.scr { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .scr button { min-height:56px; border-radius:12px; border:2px solid var(--line); background:var(--panel2); color:var(--text); font-weight:800; font-size:13px; padding:8px 6px; }
+.scr button .sw2 { display:block; width:34px; height:18px; margin:0 auto 6px; border-radius:6px; border:1px solid #94a3b8; } .scr button.on { border-color:#3b82f6; box-shadow:0 0 14px rgba(59,130,246,.5); }
+</style><script src="/js/screen.js"></script></head>
 <body>
 <div class="layout wide">
   <main class="main">
@@ -96,8 +98,11 @@ function draw() {
       <div class="box"><h3>NOTIFICATION SETTINGS</h3>${TYPES.map(([k, l]) => `<label class="sw"><span>${l}</span>${tog("types", k)}</label>`).join("")}
         <a class="btn ghost" style="display:inline-block;margin-top:10px;text-decoration:none" href="/app/alerts/">Open Alerts Center →</a></div></div>`;
   } else if (TAB === "display") {
-    const cur = SHELL.theme() || "";
-    h = `<div class="g3"><div class="box"><h3>SPORT THEME</h3><p class="game" style="margin:0 0 10px">The background behind every page. Sports only.</p>
+    const cur = SHELL.theme() || "", scr = window.CMMGScreen ? CMMGScreen.pref() : "dark";
+    h = `<div class="g3"><div class="box"><h3>SCREEN</h3><p class="game" style="margin:0 0 10px">Dark or light. <b>Match my phone</b> follows your phone's own light / dark setting.</p>
+        <div class="scr">${[["dark", "Dark", "linear-gradient(135deg,#0c1929,#060d1a)"], ["light", "Light", "linear-gradient(135deg,#ffffff,#e2e8f0)"], ["auto", "Match my phone", "linear-gradient(90deg,#060d1a 50%,#f4f7fb 50%)"]]
+          .map(([k, n, sw]) => `<button data-scr="${k}" class="${k === scr ? "on" : ""}" aria-pressed="${k === scr}"><span class="sw2" style="background:${sw}" data-screen-keep></span>${n}</button>`).join("")}</div></div>
+      <div class="box"><h3>SPORT THEME</h3><p class="game" style="margin:0 0 10px">The background behind every page. Sports only.</p>
         <div class="th">${[["", "CMMG classic"], ...Object.entries(SHELL.THEMES)].map(([k, n]) => `<button data-thm="${k}" class="${k === cur ? "on" : ""}" style="background:${THEME_BG[k]}">${E(n)}</button>`).join("")}</div></div>
       <div class="box"><h3>VIEW</h3><div class="field"><span>Pro Track opens in</span><select id="view"><option value="simple">Simple view (cards)</option><option value="advanced">Advanced view (table)</option></select></div>
         <label class="sw"><span>Show the lion loading screen</span><span class="tog"><input type="checkbox" id="spl" ${ls("cmmg.nosplash") === "1" ? "" : "checked"}><i></i></span></label>
@@ -121,6 +126,7 @@ document.addEventListener("change", e => { const i = e.target.closest("[data-set
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-tab]"); if (t) { TAB = t.dataset.tab; history.replaceState(null, "", "#" + TAB); draw(); return; }
   const th = e.target.closest("[data-thm]"); if (th) { SHELL.setTheme(th.dataset.thm || null); draw(); return; }
+  const sc = e.target.closest("[data-scr]"); if (sc) { if (window.CMMGScreen) CMMGScreen.set(sc.dataset.scr); draw(); return; }
   if (!e.target.closest("#delBtn")) return;
   const el = $("delBox");
   if (!el.dataset.sure) { el.dataset.sure = "1"; el.insertAdjacentHTML("beforeend", `<p style="color:#fca5a5;font-size:13px;margin:8px 0 0">Tap again to confirm. Your tracked picks will be deleted.</p>`); return; }

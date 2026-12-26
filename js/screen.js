@@ -13,13 +13,14 @@
  * original is kept in data-screen-o and put back for dark).
  * Choice: localStorage "cmmg.screen" = "dark" | "light" | "auto" (follow the phone); nothing saved = DEFAULT.
  *   ("cmmg.theme" is NOT used: shell.js clears that retired key on every page.)
- *   Settings > Display & Theme > SCREEN sets it through CMMGScreen.set(). Scott has not said yet whether the app should start
- *   dark (as it always has) or follow the phone: DEFAULT is "dark" until he does.
+ *   Settings > Display & Theme > SCREEN sets it through CMMGScreen.set(). Scott 12/26 "Yes, both" (asked: follow the phone's
+ *   light or dark setting, with a switch to change it?): DEFAULT is "auto". In the Google Play app "auto" reads dark until its
+ *   wrapper theme follows the phone (android make_webview_test.py HubTheme is dark-only); Light / Dark work there as is.
  * Load it in <head>, after the page's own <style>, right before </head>: it then runs before the page is drawn, so a light
  * page never flashes dark. Test: C:/MarvelApps/docs/app_standard/screen_test.py (every page, both screens, word contrast). */
 (function () {
   "use strict";
-  var KEY = "cmmg.screen", DEFAULT = "dark", ATTR = "data-screen", PAGE = "#f4f7fb", root = document.documentElement;
+  var KEY = "cmmg.screen", DEFAULT = "auto", ATTR = "data-screen", PAGE = "#f4f7fb", root = document.documentElement;
   var DONE = typeof WeakSet === "function" ? new WeakSet() : null, VARS = {}, OBS = null;
 
   /* ---------- color math (OKLCH keeps the hue while the lightness turns around) ---------- */

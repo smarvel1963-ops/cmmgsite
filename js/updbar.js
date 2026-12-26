@@ -12,7 +12,7 @@
   "use strict";
   if (window.CMMGUPD) return;
   const VERSION = "91", MARK = "cmmg.updated", ASK_EVERY = 30 * 60000, ASK_AGAIN = 60000, GIVE_UP = 8000;
-  const NEWS = "New: a light screen. Settings > Display & Theme > Screen: Dark, Light, or Match my phone.";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
+  const NEWS = "New: a light screen. The app now matches your phone's light or dark setting. Change it in Settings > Display & Theme > Screen.";   // one line, shown once after the update (What's New, Scott 11/25); '' = nothing to tell
   let next = "", busy = false, weak = false, asked = 0;
 
   document.head.insertAdjacentHTML("beforeend", `<style id="updCss">
